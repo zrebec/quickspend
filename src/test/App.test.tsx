@@ -2,7 +2,9 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { createExpense, loadData, loadShortcuts, saveExpenses, saveShortcuts, SHORTCUTS_KEY, STORAGE_KEY } from '../storage'
+import { dateLabel, monthly } from '../calendar'
+import { createExpense, loadData, loadShortcuts, saveData, saveExpenses, saveShortcuts, SHORTCUTS_KEY, STORAGE_KEY } from '../storage'
+import { createTemplate, makeRule } from '../templates'
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({
@@ -157,9 +159,12 @@ describe('QuickSpend app flow', () => {
   })
 
   it('lets the user skip, restore and settle only the unpaid part of a term', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 15, 8, 30))
     const user = userEvent.setup()
     render(<App />)
     const click = async (name: string | RegExp) => user.click(screen.getByRole('button', { name }))
+    const confirm = () => user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Potvrdiť úhradu/ }))
     const remaining = () => screen.getByRole('status', { name: 'Zostáva zaplatiť' })
     await click('Šablóny')
     await click('Nová šablóna')
@@ -169,13 +174,14 @@ describe('QuickSpend app flow', () => {
     await click('Prehľad')
     expect(screen.getByRole('heading', { name: 'Potraviny' })).toBeVisible()
     await click(/Potraviny, .*Čaká/)
+    await click('Čiastočná úhrada')
     const amount = screen.getByRole('textbox', { name: /Úhrada/ })
     await user.clear(amount)
     await user.type(amount, '35')
     expect(screen.getByText(/Zostane doplatiť/)).toHaveTextContent('5,00 €')
-    await click(/Potvrdiť úhradu/)
+    await confirm()
     expect(remaining()).toHaveTextContent('5,00 €')
-    await click(/^Doplatiť 5,00\s€$/)
+    await click(/Upraviť úhradu Potraviny/)
     await click('Preskočiť doplatok')
     expect(remaining()).toHaveTextContent('0,00 €')
     await user.click(screen.getByText('Vybavené termíny'))
@@ -184,11 +190,18 @@ describe('QuickSpend app flow', () => {
     await click('Nasledujúci mesiac')
     expect(remaining()).toHaveTextContent('40,00 €')
     await click(/Neuhradené za .*5,00/)
-    await click(/^Doplatiť 5,00\s€$/)
+    await click(/Upraviť úhradu Potraviny/)
     expect(screen.getByRole('textbox', { name: /Úhrada/ })).toHaveValue('5,00')
-    await click(/Potvrdiť úhradu/)
+    fireEvent.change(screen.getByLabelText('Dátum úhrady'), { target: { value: '2027-01-02' } })
+    await confirm()
     expect(remaining()).toHaveTextContent('0,00 €')
-    expect(loadData().records.map((item) => item.amountCents)).toEqual([3500, 500])
+    expect(screen.getByRole('status', { name: 'Spolu za mesiac' })).toHaveTextContent('35,00 €')
+    await click('Nasledujúci mesiac')
+    expect(screen.getByRole('status', { name: 'Spolu za mesiac' })).toHaveTextContent('5,00 €')
+    expect(loadData().records).toMatchObject([
+      { amountCents: 3500, plannedCents: 4000, dueDate: '2026-12-15', date: '2026-12-15' },
+      { amountCents: 500, plannedCents: 4000, dueDate: '2026-12-15', date: '2027-01-02' },
+    ])
   })
 
   it('keeps projected income separate and closes a salary at the amount received', async () => {
@@ -205,6 +218,7 @@ describe('QuickSpend app flow', () => {
     expect(screen.getByText(/Odhad na konci mesiaca/)).toHaveTextContent('1 800,00 €')
     expect(screen.getByText('Rozdiel')).toHaveTextContent('0,00 €')
     await click('Prijať')
+    expect(screen.queryByRole('group', { name: 'Spôsob úhrady' })).toBeNull()
     const amount = screen.getByRole('textbox', { name: /Prijatá suma/ })
     await user.clear(amount)
     await user.type(amount, '1760')
@@ -244,18 +258,29 @@ describe('QuickSpend app flow', () => {
     const pending = within(screen.getByRole('region', { name: 'Čakajú na potvrdenie' }))
     expect(pending.getByRole('heading', { name: 'Hypotéka' })).toBeVisible()
     expect(pending.getByText(/Paušálne náklady/)).toBeVisible()
-    await show('Potvrdiť')
+    const edit = pending.getByRole('button', { name: `Upraviť úhradu Hypotéka, ${dateLabel('2027-01-15')}` })
+    const quick = pending.getByRole('button', { name: `Potvrdiť úhradu Hypotéka, ${dateLabel('2027-01-15')}` })
+    for (const action of [edit, quick]) {
+      expect(action).toHaveAttribute('type', 'button')
+      expect(action.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+    await user.click(edit)
     const detail = within(screen.getByRole('dialog', { name: 'Hypotéka' }))
     expect(detail.getByRole('textbox', { name: /Úhrada/ })).toHaveValue('600,00')
     expect(detail.getByLabelText('Dátum úhrady')).toHaveValue('2027-01-15')
     expect(loadData().records).toHaveLength(1)
-    await user.click(detail.getByRole('button', { name: /Potvrdiť úhradu/ }))
+    await user.click(detail.getByRole('button', { name: 'Zrušiť' }))
+    expect(loadData().records).toHaveLength(1)
+    await user.click(quick)
+    expect(screen.queryByRole('dialog')).toBeNull()
     const january = loadData().records.filter(({ date }) => date.startsWith('2027-01'))
     expect(january).toMatchObject([{
-      ...mortgage, date: '2027-01-15', dueDate: '2027-01-15', templateId: loadData().templates[0].id,
+      ...mortgage, date: '2027-01-15', dueDate: '2027-01-15', plannedCents: 60000, templateId: loadData().templates[0].id,
     }])
     totals('600,00 €', '0,00 €')
     expect(screen.queryByRole('heading', { name: 'Čakajú na potvrdenie' })).not.toBeInTheDocument()
+    await show('Nasledujúci mesiac')
+    totals('0,00 €', '600,00 €')
 
     await show('Šablóny')
     await show('Upraviť šablónu')
@@ -271,7 +296,7 @@ describe('QuickSpend app flow', () => {
     totals('600,00 €', '0,00 €')
     await show('Nasledujúci mesiac')
     totals('0,00 €', '650,00 €')
-    await show('Potvrdiť')
+    await show(`Upraviť úhradu Hypotéka, ${dateLabel('2027-02-15')}`)
     await show('Preskočiť termín')
     totals('0,00 €', '0,00 €')
     await show('Nasledujúci mesiac')
@@ -283,6 +308,121 @@ describe('QuickSpend app flow', () => {
     expect(loadData().templates[0].stoppedOn).toBeDefined()
     expect(screen.getByText('Zatiaľ bez šablón')).toBeInTheDocument()
     confirmation.mockRestore()
+  })
+
+  describe('pending expense actions', () => {
+    const bill = { amount: '55', note: 'Telefón a internet', category: 'recurring', date: '2026-12-15', time: '08:30' } as const
+    const button = (name: string | RegExp) => screen.getByRole('button', { name })
+    const edit = `Upraviť úhradu ${bill.note}, ${dateLabel(bill.date)}`
+    const confirm = () => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Potvrdiť úhradu/ }))
+    const changeAmount = (value: string) => fireEvent.change(screen.getByRole('textbox', { name: /Úhrada/ }), { target: { value } })
+    const changeDate = (value: string) => fireEvent.change(screen.getByLabelText('Dátum úhrady'), { target: { value } })
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 17, 9))
+    })
+
+    function openBill() {
+      const template = createTemplate(makeRule(bill, monthly))
+      saveData({ records: [], templates: [template] })
+      const { unmount } = render(<App />)
+      fireEvent.click(button('Prehľad'))
+      return { unmount, template }
+    }
+
+    it('saves the actual invoice only on confirmation and allows undo after reloading', () => {
+      const { template, unmount } = openBill()
+      fireEvent.click(button(edit))
+      expect(button('Celá faktúra')).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('textbox', { name: /Úhrada/ })).toHaveValue('55,00')
+      expect(screen.getByLabelText('Dátum úhrady')).toHaveValue(bill.date)
+      changeAmount('54,87')
+      changeDate('2026-12-17')
+      expect(screen.queryByText(/Zostane doplatiť/)).toBeNull()
+      expect(loadData().records).toHaveLength(0)
+      confirm()
+      expect(loadData()).toMatchObject({
+        templates: [template],
+        records: [{ templateId: template.id, dueDate: bill.date, date: '2026-12-17', amountCents: 5487, plannedCents: 5487 }],
+      })
+      unmount()
+      render(<App />)
+      fireEvent.click(button('Prehľad'))
+      expect(screen.getByRole('status', { name: 'Zostáva zaplatiť' })).toHaveTextContent('0,00 €')
+      expect(screen.getByRole('status', { name: 'Spolu za mesiac' })).toHaveTextContent('54,87 €')
+      fireEvent.click(screen.getByText('Vybavené termíny'))
+      fireEvent.click(button(/Telefón a internet, .*Zaplatené/))
+      vi.stubGlobal('confirm', () => true)
+      fireEvent.click(button('Vrátiť potvrdenie'))
+      expect(button(edit)).toBeVisible()
+      expect(loadData()).toEqual({ records: [], templates: [template] })
+    })
+
+    it('discards cancelled edits and keeps invalid amounts and dates out of storage', () => {
+      const { template } = openBill()
+      for (const action of ['Zrušiť', 'Escape', 'Zavrieť']) {
+        fireEvent.click(button(edit))
+        changeAmount('55,16')
+        changeDate('2026-12-17')
+        if (action === 'Escape') fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+        else fireEvent.click(button(action))
+        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(loadData()).toEqual({ records: [], templates: [template] })
+      }
+      fireEvent.click(button(edit))
+      changeAmount('0')
+      confirm()
+      expect(screen.getByRole('alert')).toHaveTextContent(/Suma/)
+      changeAmount('55,16')
+      changeDate('')
+      confirm()
+      expect(screen.getByRole('alert')).toHaveTextContent(/Dátum/)
+      expect(loadData()).toEqual({ records: [], templates: [template] })
+    })
+
+    it('leaves the bill pending and reports a failed quick confirmation', () => {
+      const { template } = openBill()
+      const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+        throw new DOMException('Full', 'QuotaExceededError')
+      })
+      try {
+        fireEvent.click(button(/Potvrdiť úhradu Telefón a internet/))
+      } finally {
+        write.mockRestore()
+      }
+      expect(screen.getByText('Dáta sú uzamknuté.')).toBeVisible()
+      expect(screen.getByRole('status', { name: 'Zostáva zaplatiť' })).toHaveTextContent('55,00 €')
+      expect(button(edit)).toBeVisible()
+      expect(loadData()).toEqual({ records: [], templates: [template] })
+    })
+
+    it('settles only the partially paid day first and ignores a second tap targeting the next day', () => {
+      const template = createTemplate(makeRule({ ...bill, note: 'Kurz', amount: '40' }, { frequency: 'weekly', weekdays: [2] }))
+      saveData({ records: [], templates: [{ ...template, skippedDates: ['2026-12-29'] }] })
+      render(<App />)
+      fireEvent.click(button('Prehľad'))
+      const quick = (date: string) => button(`Potvrdiť úhradu Kurz, ${dateLabel(date)}`)
+      expect(quick('2026-12-15')).toBeVisible()
+      fireEvent.click(button(/Kurz, 22\..*Čaká/))
+      fireEvent.click(button('Čiastočná úhrada'))
+      changeAmount('35')
+      confirm()
+      const target = screen.getByText(dateLabel('2026-12-22'))
+      expect(target).toBeVisible()
+      expect(within(target).getByText('5,00 €')).toBeVisible()
+      expect(button(`Upraviť úhradu Kurz, ${dateLabel('2026-12-22')}`)).toBeVisible()
+      fireEvent.click(quick('2026-12-22'))
+      fireEvent.click(quick('2026-12-15'))
+      expect(loadData().records).toMatchObject([
+        { dueDate: '2026-12-22', amountCents: 3500, plannedCents: 4000 },
+        { dueDate: '2026-12-22', amountCents: 500, plannedCents: 4000 },
+      ])
+      vi.setSystemTime(Date.now() + 500)
+      fireEvent.click(quick('2026-12-15'))
+      expect(loadData().records.map((record) => record.date)).toEqual(['2026-12-22', '2026-12-22', '2026-12-15'])
+      expect(screen.queryByRole('button', { name: /Potvrdiť úhradu/ })).toBeNull()
+    })
   })
 
   it('pins, manages and unpins without changing the draft, and edits a non-shortcut category', async () => {

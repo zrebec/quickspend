@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { dateLabel, monthLabel, shiftMonth } from '../calendar'
 import {
-  categoryFor, formatCurrency, formatExpenseDate, isIncome, localDateTimeParts,
+  amountForInput, categoryFor, formatCurrency, formatExpenseDate, isIncome, localDateTimeParts,
   type ExpenseDraft, type ExpenseRecord, type ExpenseTemplate,
 } from '../domain'
 import { monthOverview } from '../overview'
@@ -50,9 +50,23 @@ export function OverviewScreen({
   const [editing, setEditing] = useState<ExpenseRecord | null>(null)
   const [selected, setSelected] = useState<Occurrence | null>(null)
   const [actionError, setActionError] = useState('')
+  const lastQuickConfirm = useRef(-Infinity)
   const summary = monthOverview(templates, records, month)
   const { visibleRecords, spent, remaining, pending, closed, previous, previousDue } = summary
   const hasIncome = summary.received > 0 || summary.expected.length > 0
+
+  const quickConfirm = (item: Occurrence) => {
+    // A second tap can land on the next term or a different row after the list shifts.
+    const elapsed = Date.now() - lastQuickConfirm.current
+    if (elapsed >= 0 && elapsed < 450) return
+    try {
+      onConfirmTemplate(item, amountForInput(item.remaining), item.date, 'full')
+      lastQuickConfirm.current = Date.now()
+      setActionError('')
+    } catch (caught) {
+      setActionError(caught instanceof Error ? caught.message : 'Úhradu sa nepodarilo uložiť.')
+    }
+  }
 
   const remove = (record: ExpenseRecord) => {
     const label = isIncome(record.category) ? 'príjem' : 'výdavok'
@@ -95,7 +109,7 @@ export function OverviewScreen({
       {pending.length > 0 && (
         <section className="payments" aria-labelledby="pending-title">
           <h2 id="pending-title">Čakajú na potvrdenie</h2>
-          <PaymentSchedule groups={pending} onOpen={setSelected} />
+          <PaymentSchedule groups={pending} onOpen={setSelected} onQuickConfirm={quickConfirm} />
         </section>
       )}
 

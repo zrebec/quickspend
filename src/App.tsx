@@ -161,8 +161,8 @@ export default function App() {
             templates={templates}
             onUpdate={update}
             onDelete={remove}
-            onConfirmTemplate={(item, amount, date) => {
-              const payment = confirmPayment(item, amount, date)
+            onConfirmTemplate={(item, amount, date, mode) => {
+              const payment = confirmPayment(item, amount, date, mode)
               commit({ ...data, records: [...records, payment] })
               setToast(isIncome(payment.category) ? 'Príjem je potvrdený.' : 'Úhrada je uložená.')
             }}

@@ -1,14 +1,14 @@
 # QuickSpend · Čas, potvrdenie platieb a mesačné kategórie
 
-**Stav k 26. 12. 2026** — Dokončené implementačné kroky **2 zo 4**. Oddeľovač dátumu a času je overený.
+**Stav k 26. 12. 2026** — Dokončené implementačné kroky **3 zo 4**. Úprava aj rýchle potvrdenie platby sú overené.
 
 | Údaj pre pokračovanie | Aktuálny stav |
 | --- | --- |
 | Repozitár | QuickSpend, lokálne `/home/zrebec/Projects/quickspend` |
 | Pracovná vetva | `feat/platby-a-mesacne-kategorie`, vytvorená z `main` na `1c98015` s dokončeným variantom 3 |
-| Posledný dokončený bod | 2. Zvislá čiara medzi dátumom a časom |
+| Posledný dokončený bod | 3. Úprava a rýchle potvrdenie platby |
 | Rozpracované zmeny aplikácie | Žiadne |
-| Ďalšia konkrétna úloha | Krok 3 začne v `PaymentSchedule.tsx` a `templates.ts` oddelením úpravy a rýchleho potvrdenia úhrady. |
+| Ďalšia konkrétna úloha | Krok 4 začne výpočtom mesačných súm v `overview.ts`, kartou Kategórie a navigáciou s piatimi položkami. |
 | Hlavná kontrola | Astra kontroluje výsledky, vedie tento súbor a vytvára commity. Merge do `main` robí používateľ. |
 
 ## Pokračovanie po `/clear` alebo v novej session
@@ -70,7 +70,7 @@ V `src/entry.css` použi na časovom poli jemnú zvislú čiaru, napríklad `bor
 
 ### 3. Úprava a rýchle potvrdenie platby v Prehľade
 
-- [ ] **Čakajúci výdavok má dve nezávislé ikonové tlačidlá, ceruzku a fajku.**
+- [x] **Čakajúci výdavok má dve nezávislé ikonové tlačidlá, ceruzku a fajku.**
 
 V časti **Čakajú na potvrdenie** nahraď súčasné tlačidlo **Potvrdiť** dvoma samostatnými tlačidlami. Každé má vlastnú akciu, `type="button"`, cieľ aspoň 44 × 44 px a slovenský prístupný názov s názvom platby a termínom. Ikony skry pred čítačkou cez `aria-hidden`.
 
@@ -137,3 +137,7 @@ Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šabl
 | 26. 12. 2026 · 2 | V `src/entry.css` má `.time-field` v novom zázname zvislý okraj `var(--line)` a vnútorný odstup 6 px. | 8 cielených testov `ExpenseForm` prešlo. | Skontrolovať všetky testy a zobrazenie čiary pri troch rozmeroch v oboch témach. |
 | 26. 12. 2026 · 2 | `src/entry.css` je pripravené. Lint a typy prešli. | Vitest na Node.js 22 pri štarte pracovníkov hlásil `SIGSEGV` a prechodné syntaktické chyby v rôznych závislostiach aj s `--maxWorkers=1`. Kontrola súborov na disku chybu nezopakovala. | Zopakovať `npm test -- --maxWorkers=1` na Node.js 24, build a mobilnú kontrolu. |
 | 26. 12. 2026 · 2 hotovo | Astra skontrolovala `src/entry.css` a vzhľad produkčného zostavenia v Chromium. | Na Node.js 24.22 prešlo všetkých 89 testov s jedným procesom aj paralelne, build a `git diff --check` prešli. Pri všetkých troch rozmeroch v oboch témach je čiara čitateľná, polia majú viditeľný fokus a aspoň 44 × 44 px. V úprave čiara chýba podľa plánu. | Krok 3 začne v `PaymentSchedule.tsx` a `templates.ts` oddelením úpravy a rýchleho potvrdenia úhrady. |
+| 26. 12. 2026 · 3 | Terra upravuje `PaymentSchedule.tsx`, `OverviewScreen.tsx`, `App.tsx`, `templates.ts` a štýly. Luna pripravuje testy platieb. Astra aktualizuje `docs/sablony-a-prijmy.md`. | Krok 2 je v `828388b`. `occurrences` už preberá cenu z prvej platby, `resolveLinks` overuje zhodu plánovaných súm. | Overiť `confirmPayment` v režimoch `full` a `partial`, dvojité ťuknutie, chybu zápisu, import a mobilné zobrazenie. |
+| 26. 12. 2026 · 3 | `templates.ts` rozlišuje celú faktúru, čiastočnú úhradu a doplatky. Pribudli testy v `templates.test.ts` a `importExport.test.ts` aj príklady v návode. | `npm test -- src/test/templates.test.ts src/test/importExport.test.ts` prešlo 21 z 21. Obidve konečné ceny uzavrú termín a rôzne plánované sumy toho istého termínu odmietne import. | Dokončiť tlačidlá a detail platby, overiť scenáre v `App.test.tsx` a mobilnom prehliadači. |
+| 26. 12. 2026 · 3 | Prehľad a `PaymentSchedule` zobrazujú dve akcie s termínom. `App.tsx` ukladá oba režimy cez `confirmPayment`. Štýly upravuje `planning.css`, scenáre pokrýva `App.test.tsx`. | V Chromium pri všetkých troch rozmeroch v oboch témach prešli úhrada 54,87 €, čiastočná úhrada 35 €, dvojité ťuknutie na zvyšných 5 €, hypotéka, opätovné načítanie, export a import do prázdneho úložiska. | Spustiť záverečné testy, skontrolovať diff a uložiť krok 3. |
+| 26. 12. 2026 · 3 hotovo | Terra dokončila účtovanie a ovládanie, Luna doplnila testy a Astra overila správanie a aktualizovala návod. Ochrana pred druhým ťuknutím trvá 450 ms po úspešnej fajke. | Prešlo 40 cielených a 97 všetkých testov, lint, typy, produkčný build aj `git diff --check`. Overené aj zrušenie, Escape, chyby zápisu, preskočenie, obnovenie, vrátenie potvrdenia a prijatie výplaty. | Krok 4 začne výpočtom mesačných súm v `overview.ts`, kartou Kategórie a navigáciou s piatimi položkami. |

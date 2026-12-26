@@ -11,7 +11,7 @@
 
 Napríklad 15. decembra 2026 zadáš **600,00 €**, cez **Viac** vyberieš **📅 Paušálne náklady** a do poznámky napíšeš **Hypotéka**. Zapni **Pridať ako šablónu**, nechaj mesačné opakovanie a ulož výdavok disketou.
 
-V decembri bude jeden zaplatený výdavok. V januári nájdeš v časti **Čakajú na potvrdenie** termín s názvom **Hypotéka**. Pri prázdnej poznámke sa použije názov kategórie. Tlačidlo **Potvrdiť** otvorí detail s predvyplnenou sumou 600,00 € a termínom 15. januára 2027. Až po stlačení **Potvrdiť úhradu** pribudne januárový výdavok s pôvodnou poznámkou.
+V decembri bude jeden zaplatený výdavok. V januári nájdeš v časti **Čakajú na potvrdenie** termín s názvom **Hypotéka**. Pri prázdnej poznámke sa použije názov kategórie. Ak si 15. januára 2027 zaplatil presne 600,00 €, ťukni na **fajku**. Januárový výdavok sa hneď uloží s týmto dátumom a pôvodnou poznámkou.
 
 ## Opakovanie
 
@@ -25,7 +25,16 @@ Náhľad vo formulári sa mení spolu so sumou, dátumom a frekvenciou. Pri vytv
 
 ## Potvrdenie a doplatky
 
-V **Prehľade** ťukni na koliesko s dňom splatnosti. Môžeš zmeniť sumu aj dátum úhrady. Predvolený je deň splatnosti. Pri platbe v iný deň vyber skutočný dátum.
+V **Prehľade** máš pri čakajúcom výdavku dve možnosti.
+
+- **Fajka** ihneď zaúčtuje zobrazenú sumu v deň splatnosti. Ak si už časť zaplatil, zaúčtuje iba zostatok.
+- **Ceruzka** otvorí detail. Ak sa suma alebo deň líšia, zadaj skutočné údaje a stlač **Potvrdiť úhradu**. Cez **Zrušiť** alebo krížik odídeš bez uloženia.
+
+Ak máš v riadku viac termínov, pri ikonách vidíš deň a sumu jednej platby. Prednosť má rozplatený termín, potom prvý otvorený. Iný termín vyber ťuknutím na jeho koliesko.
+
+**Celá faktúra** je predvolená pri prvej úhrade. Ak máš na telefón a internet naplánovaných 55,00 €, ale faktúra je na 54,87 €, cez ceruzku zadaj 54,87 €. Termín sa uzavrie bez nedoplatku. Rovnako môžeš zadať vyššiu cenu, napríklad 55,16 €. Na ďalší mesiac zostane v šablóne 55,00 €.
+
+**Čiastočná úhrada** je vhodná, keď ešte budeš doplácať. Pri kurze za 40 € vyber túto možnosť a zadaj 35 €. Pred potvrdením uvidíš zostatok 5 €.
 
 Príklad pre kurz za 40 € každú nedeľu od 6. decembra 2026.
 
@@ -37,7 +46,7 @@ Príklad pre kurz za 40 € každú nedeľu od 6. decembra 2026.
 | Posledný termín si preskočil | 115 € | 5 € |
 | Zvyšných 5 € si doplatil v januári | 115 € | 0 € |
 
-- Napoly vyplnené koliesko označuje čiastočnú úhradu. Tlačidlo **Doplatiť 5,00 €** predvyplní zvyšok. Ďalšia pravidelná platba ostane na 40 €.
+- Napoly vyplnené koliesko označuje čiastočnú úhradu. Cez ceruzku otvoríš detail s predvyplneným zostatkom 5,00 €. Ak doplácaš až v januári, vyber januárový dátum a potvrď úhradu. Ďalšia pravidelná platba ostane na 40 €.
 - **Preskočiť termín** alebo **Preskočiť doplatok** vynechá iba vybranú sumu. V tom istom koliesku môžeš termín obnoviť. Uzavreté skupiny nájdeš pod **Vybavené termíny**.
 - **Vrátiť potvrdenie** po odsúhlasení odstráni konkrétnu úhradu. Zvyšok sa prepočíta z ostatných úhrad daného termínu.
 
@@ -49,7 +58,7 @@ V karte **Šablóny** nastav pri úprave dátum **Platí od**. Predvolene sa pon
 
 ## Príjmy a mesačný rozdiel
 
-Ak čakáš výplatu 1 800 € a príde 1 760 €, otvor ju v **Prehľade**, zadaj skutočnú sumu a potvrď prijatie. Do príjmov vstúpi 1 760 € a termín sa uzavrie. Budúci mesiac sa opäť ponúkne 1 800 €.
+Ak čakáš výplatu 1 800 € a príde 1 760 €, v **Prehľade** ťukni na **Prijať**, zadaj skutočnú sumu a potvrď prijatie. Do príjmov vstúpi 1 760 € a termín sa uzavrie. Budúci mesiac sa opäť ponúkne 1 800 €.
 
 Keď má mesiac prijatý alebo očakávaný príjem, pod dvoma sumami výdavkov sa zobrazí súhrn. Napríklad si prijal 1 600 €, zaplatil 750 €, na úhradu čaká ďalších 120 € a očakávaš odmenu 150 €.
 
