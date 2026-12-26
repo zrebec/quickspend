@@ -18,7 +18,9 @@ QuickSpend je mobilná PWA na rýchle zaznamenávanie osobných výdavkov a prí
 
 ## Platby a šablóny
 
-V spodnej lište sú štyri karty **Nový**, **Prehľad**, **Šablóny** a **Dáta**.
+V spodnej lište sú štyri karty **+ (Nový)**, **Prehľad**, **Šablóny** a **Dáta**.
+Tlačidlom **+** otvoríš nový výdavok z ktorejkoľvek karty. Ak už vypĺňaš formulár, **+** ťa vráti k sume a zachová rozpracované údaje. Výdavok aj príjem uložíš ikonou diskety vpravo nad spodnou lištou. Zostáva dostupná aj pri otvorenej klávesnici.
+
 V karte **Nový** zaškrtni **Pridať ako šablónu**, keď už platba prebehla. Šablóna začne ponúkať ďalšie termíny po uloženej platbe. Cez **Šablóny → Nová šablóna** môžeš naplánovať aj prvú splátku alebo očakávaný príjem. Zmeny pravidla zachovajú históriu úhrad.
 
 V **Prehľade** prepínaš mesiace šípkami alebo potiahnutím cez mesiac či sumy. Potiahnutie doľava otvorí ďalší mesiac.
@@ -26,6 +28,12 @@ V **Prehľade** prepínaš mesiace šípkami alebo potiahnutím cez mesiac či s
 **Spolu za mesiac** zahŕňa výdavky podľa dátumu úhrady. **Zostáva zaplatiť** sčíta neuhradené sumy podľa termínov vybraného mesiaca. Po úhrade 35 € zo 40 € ostáva doplatiť 5 €. Pri príjmoch sa do rozdielu započíta skutočne prijatá suma.
 
 Podrobnosti a príklady nájdeš v [návode na šablóny a príjmy](docs/sablony-a-prijmy.md).
+
+## Aktualizácie na mobile
+
+QuickSpend kontroluje dostupnosť novej verzie pri spustení, pri návrate do popredia a po obnovení pripojenia. Ak sa zobrazí ponuka aktualizácie, najprv ulož rozpracovaný záznam. Tlačidlom **Aktualizovať** načítaš novú verziu hneď.
+
+Ak ponuku zavrieš, už stiahnutá aktualizácia sa aktivuje po úplnom zatvorení všetkých okien a kariet QuickSpend. Pri ďalšom otvorení sa spustí nová verzia. Samotné prepnutie do inej aplikácie nemusí stačiť.
 
 ## Lokálny vývoj
 
