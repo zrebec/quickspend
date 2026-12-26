@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { CATEGORIES, INCOME_CATEGORIES } from '../domain'
@@ -58,6 +58,23 @@ describe('new entry shortcuts', () => {
       scrollerRef={vi.fn()} shortcuts={{ date: '2027-01-01', ranked: ['car', 'household'], pinned: null }} />)
     return { onSubmit, onPin, user: userEvent.setup() }
   }
+
+  it.each(['Výdavok', 'Príjem'])('keeps the native date and time in sync with the Slovak values for %s', async (kind) => {
+    const { user, onSubmit } = renderEntry()
+    await user.click(button(kind))
+    await user.type(screen.getByRole('textbox', { name: 'Suma' }), '1')
+    const date = screen.getByLabelText('Dátum')
+    const time = screen.getByLabelText('Čas')
+    fireEvent.change(date, { target: { value: '2026-12-31' } })
+    fireEvent.change(time, { target: { value: '23:59' } })
+
+    expect(date).toHaveValue('2026-12-31')
+    expect(time).toHaveValue('23:59')
+    expect(screen.getByText('31. 12. 2026')).toHaveAttribute('datetime', '2026-12-31')
+    expect(screen.getByText('23:59')).toHaveAttribute('datetime', '23:59')
+    fireEvent.submit(date.closest('form')!)
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ date: '2026-12-31', time: '23:59' }), undefined)
+  })
 
   it('moves from the decimal amount to the visible note and counts UTF-16 units', async () => {
     const { user, onSubmit } = renderEntry()

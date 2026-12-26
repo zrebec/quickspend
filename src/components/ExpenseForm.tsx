@@ -239,7 +239,7 @@ export function ExpenseForm({
                 onChange={(event) => setDate(event.target.value)}
               />
             </label>
-            <label className="field">
+            <label className="field time-field">
               {!shortcuts && <span>Čas</span>}
               {shortcuts && draft.time && (
                 <time dateTime={draft.time} aria-hidden="true">

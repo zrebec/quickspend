@@ -1,14 +1,14 @@
 # QuickSpend · Čas, potvrdenie platieb a mesačné kategórie
 
-**Stav k 26. 12. 2026** — Plán je pripravený. Dokončené implementačné kroky **0 zo 4**. Prípravný commit obsahuje iba plán. Implementácia sa začne na ďalší pokyn používateľa.
+**Stav k 26. 12. 2026** — Dokončené implementačné kroky **1 zo 4**. Zarovnanie času je overené.
 
 | Údaj pre pokračovanie | Aktuálny stav |
 | --- | --- |
 | Repozitár | QuickSpend, lokálne `/home/zrebec/Projects/quickspend` |
 | Pracovná vetva | `feat/platby-a-mesacne-kategorie`, vytvorená z `main` na `1c98015` s dokončeným variantom 3 |
-| Posledný dokončený bod | Príprava plánu a kontrola východiska |
+| Posledný dokončený bod | 1. Zarovnanie času |
 | Rozpracované zmeny aplikácie | Žiadne |
-| Ďalšia konkrétna úloha | Po zadaní implementácie začni krokom 1. V `src/entry.css` nájdi `.entry-details .date-time-row time` a v `ExpenseForm.tsx` over štruktúru oboch polí. |
+| Ďalšia konkrétna úloha | Krok 2 pridá zvislú čiaru na ľavý okraj `.time-field` iba v `.entry-details`. |
 | Hlavná kontrola | Astra kontroluje výsledky, vedie tento súbor a vytvára commity. Merge do `main` robí používateľ. |
 
 ## Pokračovanie po `/clear` alebo v novej session
@@ -54,7 +54,7 @@ Príprava obsahuje iba tento dokument. Každý zo štyroch ďalších commitov o
 
 ### 1. Zarovnanie času
 
-- [ ] **Čas je zarovnaný doprava v novom výdavku aj príjme.**
+- [x] **Čas je zarovnaný doprava v novom výdavku aj príjme.**
 
 V `src/components/ExpenseForm.tsx` a `src/entry.css` odlíš časové pole v `.entry-details .date-time-row`. Ikonu hodín aj hodnotu času zarovnaj spolu k pravému vnútornému okraju. Dátum s kalendárom ostáva vľavo. Obidve polia používajú prvok `time`, preto selektor obmedz na časové pole. Oddeľovač patrí až do kroku 2.
 
@@ -130,3 +130,6 @@ Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šabl
 | Dátum a krok | Súbory a vykonaná práca | Overenie a prípadná prekážka | Ďalšia konkrétna úloha |
 | --- | --- | --- | --- |
 | 26. 12. 2026 · Príprava | Astra založila vetvu z `main` na `1c98015`. Terra preverila spracovanie platieb, Luna testovacie scenáre a obnovu po `/clear`. Jediná zmena je tento plán. | Lint, kontrola typov a build prešli. V sandboxe paralelný Vitest opakovane zlyhal pri rôznych súboroch. V sandboxe s jedným procesom aj mimo sandboxu cez bežné `npm test` na Node.js 22.16 prešlo 87 testov v 12 súboroch. Build už hlási upozornenie `inlineDynamicImports`. | Po zadaní implementácie otvoriť krok 1 a skontrolovať časové pole v novom zázname. |
+| 26. 12. 2026 · 1 | Luna upravuje `ExpenseForm.tsx`, `entry.css` a `ExpenseForm.test.tsx` pre nový výdavok aj príjem. | Astra overila čistú vetvu od `252ac52` a spoločný selektor oboch hodnôt `time`. | Skontrolovať diff, testy a zobrazenie dátumu a času v produkčnom zostavení. |
+| 26. 12. 2026 · 1 | `ExpenseForm.tsx` označuje čas cez `.time-field`, `entry.css` zarovnáva čas s ikonou a `ExpenseForm.test.tsx` overuje polia v oboch režimoch. | 8 cielených a 89 všetkých testov, lint, typy, build aj `git diff --check` prešli. Náhľad beží na porte 4173 mimo sandboxu. | Overiť nový záznam v mobilnej simulácii a vytvoriť commit kroku 1. |
+| 26. 12. 2026 · 1 hotovo | Luna pridala samostatný selektor času a testy pre výdavok aj príjem. Astra skontrolovala diff a produkčný náhľad. | 89 testov a všetky kontroly prešli. Chromium v oboch témach pri 320 × 568, 390 × 844 aj 390 × 456 px zobrazilo dátum vľavo a čas vpravo. Overené vyvolanie natívnych výberov, fokus, uloženie 31. 12. 2026 o 23:59 a nezmenený dialóg úpravy. Mobilné zariadenia sú simulované. | Krok 2 pridá zvislú čiaru na ľavý okraj `.time-field` iba v `.entry-details`. |

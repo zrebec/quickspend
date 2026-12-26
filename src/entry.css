@@ -260,6 +260,10 @@
   font-weight: 600;
 }
 
+.entry-details .date-time-row .time-field time {
+  justify-content: flex-end;
+}
+
 .entry-details .date-time-row svg {
   color: var(--muted);
   fill: none;
