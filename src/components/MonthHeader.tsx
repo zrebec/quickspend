@@ -4,7 +4,7 @@ import { formatCurrency } from '../domain'
 interface MonthHeaderProps {
   month: string
   total: number
-  remaining: number
+  remaining?: number
   onStep: (offset: number) => void
 }
 
@@ -42,10 +42,12 @@ export function MonthHeader({ month, total, remaining, onStep }: MonthHeaderProp
           <p id="spent-label">Spolu za mesiac</p>
           <output aria-labelledby="spent-label">{formatCurrency(total)}</output>
         </div>
-        <div>
-          <p id="remaining-label">Zostáva zaplatiť</p>
-          <output aria-labelledby="remaining-label">{formatCurrency(remaining)}</output>
-        </div>
+        {remaining !== undefined && (
+          <div>
+            <p id="remaining-label">Zostáva zaplatiť</p>
+            <output aria-labelledby="remaining-label">{formatCurrency(remaining)}</output>
+          </div>
+        )}
       </div>
     </header>
   )

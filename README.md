@@ -11,6 +11,7 @@ QuickSpend je mobilná PWA na rýchle zaznamenávanie osobných výdavkov a prí
 - svetlá a tmavá téma podľa systému alebo vlastného výberu,
 - stále dostupné plávajúce tlačidlo na uloženie,
 - mesačný prehľad s oddelenými sumami zaplatených a čakajúcich výdavkov, úpravou a zmazaním,
+- mesačné súčty výdavkov vo všetkých desiatich kategóriách,
 - transakčný export/import verziovaného JSON,
 - offline PWA režim, návod na pridanie na plochu a samostatné ikony pre iOS,
 - best-effort ochrana lokálnych dát cez Persistent Storage API,
@@ -18,7 +19,7 @@ QuickSpend je mobilná PWA na rýchle zaznamenávanie osobných výdavkov a prí
 
 ## Nový záznam
 
-V spodnej lište sú štyri karty **+ (Nový)**, **Prehľad**, **Šablóny** a **Dáta**.
+V spodnej lište je päť kariet **+ (Nový)**, **Prehľad**, **Kategórie**, **Šablóny** a **Dáta**.
 Tlačidlom **+** otvoríš nový výdavok z ktorejkoľvek karty. Ak už vypĺňaš formulár, **+** ťa vráti k sume a zachová rozpracované údaje.
 
 Začni sumou v eurách. Môžeš použiť čiarku aj bodku a najviac dve desatinné miesta. **Ďalej** presunie kurzor zo sumy do poznámky. Počítadlo pri poznámke má limit 64. Niektoré emoji zaberú viac ako jedno miesto. Výdavok aj príjem uložíš tlačidlom s disketou nad spodnou lištou. Pri veľmi malej výške nájdeš disketu vedľa sumy. Uloženie otvorí **Prehľad**.
@@ -42,9 +43,15 @@ Finančné údaje sú v `quickspend:data:v1`. Zariadenie si osobitne pamätá d�
 
 Na karte **Nový** zapni **Pridať ako šablónu**, keď už platba prebehla. Šablóna začne ponúkať ďalšie termíny po uloženej platbe. Cez **Šablóny → Nová šablóna** môžeš naplánovať aj prvú splátku alebo očakávaný príjem. Zmeny pravidla zachovajú históriu úhrad.
 
-V **Prehľade** prepínaš mesiace šípkami alebo potiahnutím cez mesiac či sumy. Potiahnutie doľava otvorí ďalší mesiac.
+V **Prehľade** fajkou hneď zaúčtuješ výdavok v deň splatnosti. Cez ceruzku môžeš zmeniť sumu alebo dátum. Pri prvej platbe ponechaj **Celá faktúra**, ak zadávaš konečnú cenu. Keď budeš ešte doplácať, vyber **Čiastočná úhrada**.
 
 **Spolu za mesiac** zahŕňa výdavky podľa dátumu úhrady. **Zostáva zaplatiť** sčíta neuhradené sumy podľa termínov vybraného mesiaca. Po úhrade 35 € zo 40 € ostáva doplatiť 5 €. Pri príjmoch sa do rozdielu započíta skutočne prijatá suma.
+
+## Mesačné výdavky podľa kategórie
+
+Karta **Kategórie** ukazuje, koľko si v danom mesiaci minul v každej kategórii. Nájdeš tu aj kategórie s nulovou sumou. Doplatok za december uhradený v januári sa započíta do januára.
+
+V **Prehľade** aj v **Kategóriách** prepínaš mesiace šípkami alebo potiahnutím cez názov mesiaca či sumu. Potiahnutie doľava otvorí ďalší mesiac, doprava predchádzajúci.
 
 Podrobnosti a príklady nájdeš v [návode na šablóny a príjmy](docs/sablony-a-prijmy.md).
 

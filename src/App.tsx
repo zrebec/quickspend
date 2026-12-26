@@ -5,6 +5,7 @@ import { dailyShortcuts } from './shortcuts'
 import { confirmPayment, createTemplate, toggleSkip, updateTemplate } from './templates'
 import { NewEntryScreen } from './components/NewEntryScreen'
 import { OverviewScreen } from './components/OverviewScreen'
+import { CategoriesScreen } from './components/CategoriesScreen'
 import { TemplatesScreen } from './components/TemplatesScreen'
 import { TransferScreen } from './components/TransferScreen'
 import { UpdatePrompt } from './components/UpdatePrompt'
@@ -13,7 +14,7 @@ import { useVisualViewport } from './useVisualViewport'
 import { applyTheme, loadThemePreference, saveTheme, subscribeSystemTheme, systemTheme, type ThemePreference } from './theme'
 import { requestPersistentStorage } from './storagePersistence'
 
-type Screen = 'new' | 'overview' | 'templates' | 'transfer'
+type Screen = 'new' | 'overview' | 'categories' | 'templates' | 'transfer'
 
 const initialData = (): { data: ExpenseData; error: string; raw: string | null } => {
   try {
@@ -30,6 +31,7 @@ const initialData = (): { data: ExpenseData; error: string; raw: string | null }
 const tabs: Array<{ id: Screen; label: string; path: string }> = [
   { id: 'new', label: 'Nový výdavok', path: 'M12 4v16M4 12h16' },
   { id: 'overview', label: 'Prehľad', path: 'M5 20V10m7 10V4m7 16v-7' },
+  { id: 'categories', label: 'Kategórie', path: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
   { id: 'templates', label: 'Šablóny', path: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 15h.1m3.9 0h.1m3.9 0h.1' },
   { id: 'transfer', label: 'Dáta', path: 'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4' },
 ]
@@ -172,6 +174,7 @@ export default function App() {
             }}
           />
         )}
+        {screen === 'categories' && <CategoriesScreen records={records} />}
         {screen === 'templates' && (
           <TemplatesScreen
             templates={templates}

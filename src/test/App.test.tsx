@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { dateLabel, monthly } from '../calendar'
+import { createExport } from '../importExport'
 import { createExpense, loadData, loadShortcuts, saveData, saveExpenses, saveShortcuts, SHORTCUTS_KEY, STORAGE_KEY } from '../storage'
 import { createTemplate, makeRule } from '../templates'
 
@@ -83,8 +84,11 @@ describe('QuickSpend app flow', () => {
     render(<App />)
     const nav = within(screen.getByRole('navigation'))
     const clickTab = (name: string) => user.click(nav.getByRole('button', { name }))
-    for (const tab of ['Prehľad', 'Šablóny', 'Dáta']) {
+    const tabs = ['Prehľad', 'Kategórie', 'Šablóny', 'Dáta']
+    expect(nav.getAllByRole('button')).toEqual(['Nový výdavok', ...tabs].map((name) => nav.getByRole('button', { name })))
+    for (const tab of tabs) {
       await clickTab(tab)
+      expect(nav.getByRole('button', { name: tab })).toHaveAttribute('aria-current', 'page')
       expect(screen.queryByRole('button', { name: 'Uložiť výdavok' })).not.toBeInTheDocument()
       await clickTab('Nový výdavok')
       expect(screen.getByRole('textbox', { name: 'Suma' })).toHaveFocus()
@@ -95,6 +99,40 @@ describe('QuickSpend app flow', () => {
     await clickTab('Nový výdavok')
     expect(amount).toHaveFocus()
     expect(amount).toHaveValue('9,80')
+  })
+
+  it('keeps category totals in sync with the overview after an edit, deletion and import', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 15, 8, 30))
+    vi.stubGlobal('confirm', () => true)
+    const car = createExpense({ date: '2026-12-15', time: '10:00', category: 'car', amount: '10', note: '' })
+    saveExpenses([car])
+    const user = userEvent.setup()
+    render(<App />)
+    const click = (name: string) => user.click(screen.getByRole('button', { name }))
+    const check = async (total: string, carTotal: string, homeTotal: string) => {
+      await click('Kategórie')
+      const categoriesTotal = screen.getByRole('status', { name: 'Spolu za mesiac' })
+      expect(categoriesTotal).toHaveTextContent(total)
+      expect(within(screen.getByText('Auto').closest('li')!).getByText(carTotal)).toBeVisible()
+      expect(within(screen.getByText('Domácnosť').closest('li')!).getByText(homeTotal)).toBeVisible()
+      await click('Prehľad')
+      expect(screen.getByRole('status', { name: 'Spolu za mesiac' }).textContent).toEqual(categoriesTotal.textContent)
+    }
+    await check('10,00 €', '10,00 €', '0,00 €')
+    await click('Upraviť')
+    await user.click(screen.getByRole('radio', { name: 'Domácnosť' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Suma' }), { target: { value: '3,45' } })
+    await click('Uložiť zmeny')
+    await check('3,45 €', '0,00 €', '3,45 €')
+    await click('Zmazať')
+    await check('0,00 €', '0,00 €', '0,00 €')
+    await click('Dáta')
+    const backup = JSON.stringify(createExport([car, { ...car, id: crypto.randomUUID() }]))
+    const file = new File([backup], 'backup.json', { type: 'application/json' })
+    Object.defineProperty(file, 'text', { value: async () => backup })
+    await user.upload(screen.getByLabelText('Vybrať JSON súbor na import'), file)
+    await check('20,00 €', '20,00 €', '0,00 €')
   })
 
   it('switches theme and persists the choice', async () => {
