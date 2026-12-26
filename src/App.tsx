@@ -1,74 +1,90 @@
-import { useLayoutEffect, useState } from 'react'
-import type { ExpenseDraft, ExpenseRecord } from './domain'
-import { createExpense, loadExpenses, readRawStorage, saveExpenses, updateExpense } from './storage'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { isIncome, localDateTimeParts, type ExpenseDraft, type ExpenseRecord, type TemplateRule } from './domain'
+import { createExpense, loadData, readRawStorage, saveData, updateExpense, type ExpenseData } from './storage'
+import { confirmPayment, createTemplate, toggleSkip, updateTemplate } from './templates'
 import { NewEntryScreen } from './components/NewEntryScreen'
 import { OverviewScreen } from './components/OverviewScreen'
+import { TemplatesScreen } from './components/TemplatesScreen'
 import { TransferScreen } from './components/TransferScreen'
 import { UpdatePrompt } from './components/UpdatePrompt'
+import { useInstallPrompt } from './useInstallPrompt'
 import { applyTheme, loadTheme, saveTheme, type Theme } from './theme'
 import { requestPersistentStorage } from './storagePersistence'
 
-type Screen = 'new' | 'overview' | 'transfer'
+type Screen = 'new' | 'overview' | 'templates' | 'transfer'
 
-const initialData = (): { records: ExpenseRecord[]; error: string; raw: string | null } => {
+const initialData = (): { data: ExpenseData; error: string; raw: string | null } => {
   try {
-    return { records: loadExpenses(), error: '', raw: null }
+    return { data: loadData(), error: '', raw: null }
   } catch (caught) {
     return {
-      records: [],
+      data: { records: [], templates: [] },
       error: caught instanceof Error ? caught.message : 'Uložené dáta sa nepodarilo načítať.',
       raw: readRawStorage(),
     }
   }
 }
 
-const tabs: Array<{ id: Screen; label: string; icon: string }> = [
-  { id: 'new', label: 'Nový', icon: '+' },
-  { id: 'overview', label: 'Prehľad', icon: '▥' },
-  { id: 'transfer', label: 'Dáta', icon: '⇅' },
+const tabs: Array<{ id: Screen; label: string; path: string }> = [
+  { id: 'new', label: 'Nový', path: 'M12 4v16M4 12h16' },
+  { id: 'overview', label: 'Prehľad', path: 'M5 20V10m7 10V4m7 16v-7' },
+  { id: 'templates', label: 'Šablóny', path: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 15h.1m3.9 0h.1m3.9 0h.1' },
+  { id: 'transfer', label: 'Dáta', path: 'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4' },
 ]
 
 export default function App() {
   const [loaded] = useState(initialData)
-  const [records, setRecords] = useState(loaded.records)
+  const [data, setData] = useState(loaded.data)
+  const { records, templates } = data
   const [storageError, setStorageError] = useState(loaded.error)
-  const [recoveryData] = useState(loaded.raw)
+  const [recoveryData, setRecoveryData] = useState(loaded.raw)
   const [screen, setScreen] = useState<Screen>('new')
   const [toast, setToast] = useState('')
   const [theme, setTheme] = useState<Theme>(loadTheme)
+  const installPrompt = useInstallPrompt()
 
   useLayoutEffect(() => {
     applyTheme(theme)
-    saveTheme(theme)
   }, [theme])
 
-  const commit = (next: ExpenseRecord[]) => {
+  useEffect(() => {
+    if (!toast) return
+    const timer = window.setTimeout(() => setToast(''), 3000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
+  const commit = (next: ExpenseData) => {
     if (storageError) throw new Error(storageError)
     try {
-      saveExpenses(next)
-      setRecords(next)
+      saveData(next)
+      setData(next)
       void requestPersistentStorage()
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : 'Dáta sa nepodarilo uložiť.'
+      setRecoveryData(readRawStorage())
       setStorageError(message)
       throw new Error(message, { cause: caught })
     }
   }
 
-  const add = (draft: ExpenseDraft) => {
-    commit([...records, createExpense(draft)])
-    setToast('Výdavok je uložený.')
+  const add = (draft: ExpenseDraft, rule?: TemplateRule) => {
+    const template = rule ? createTemplate(rule) : null
+    commit({
+      records: [...records, createExpense(draft)],
+      templates: template ? [...templates, template] : templates,
+    })
+    setToast(isIncome(draft.category) ? 'Príjem je uložený.' : 'Výdavok je uložený.')
     setScreen('overview')
   }
 
   const update = (record: ExpenseRecord, draft: ExpenseDraft) => {
-    commit(records.map((item) => (item.id === record.id ? updateExpense(item, draft) : item)))
+    commit({ ...data, records: records.map((item) => (item.id === record.id ? updateExpense(item, draft) : item)) })
     setToast('Zmeny sú uložené.')
   }
 
   const remove = (record: ExpenseRecord) => {
-    commit(records.filter((item) => item.id !== record.id))
-    setToast('Výdavok bol zmazaný.')
+    commit({ ...data, records: records.filter((item) => item.id !== record.id) })
+    setToast(record.dueDate ? 'Potvrdenie bolo vrátené.' : 'Záznam bol zmazaný.')
   }
 
   return (
@@ -78,7 +94,11 @@ export default function App() {
         type="button"
         aria-label={theme === 'light' ? 'Zapnúť tmavú tému' : 'Zapnúť svetlú tému'}
         title={theme === 'light' ? 'Tmavá téma' : 'Svetlá téma'}
-        onClick={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))}
+        onClick={() => setTheme((current) => {
+          const next = current === 'light' ? 'dark' : 'light'
+          saveTheme(next)
+          return next
+        })}
       >
         <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
       </button>
@@ -88,14 +108,49 @@ export default function App() {
         </div>
       )}
 
-      <main className="main-content">
+      <main className="main-content" key={screen}>
         {screen === 'new' && <NewEntryScreen onSave={add} />}
         {screen === 'overview' && (
-          <OverviewScreen records={records} onUpdate={update} onDelete={remove} />
+          <OverviewScreen
+            records={records}
+            templates={templates}
+            onUpdate={update}
+            onDelete={remove}
+            onConfirmTemplate={(item, amount, date) => {
+              const payment = confirmPayment(item, amount, date)
+              commit({ ...data, records: [...records, payment] })
+              setToast(isIncome(payment.category) ? 'Príjem je potvrdený.' : 'Úhrada je uložená.')
+            }}
+            onSkipTemplate={(item) => {
+              commit({ ...data, templates: toggleSkip(templates, item) })
+              setToast(item.skipped ? 'Termín bol obnovený.' : 'Termín bol preskočený.')
+            }}
+          />
+        )}
+        {screen === 'templates' && (
+          <TemplatesScreen
+            templates={templates}
+            records={records}
+            onSave={(rule, original) => {
+              const next = original
+                ? templates.map((t) => t.id === original.id ? updateTemplate(t, rule) : t)
+                : [...templates, createTemplate(rule)]
+              commit({ ...data, templates: next })
+              setToast('Šablóna je uložená.')
+            }}
+            onDeleteTemplate={(template) => {
+              const stoppedOn = localDateTimeParts().date
+              commit({ ...data, templates: templates.map((item) => item.id === template.id
+                ? { ...item, stoppedOn, updatedAt: new Date().toISOString() } : item) })
+              setToast('Šablóna je ukončená.')
+            }}
+          />
         )}
         {screen === 'transfer' && (
           <TransferScreen
             records={records}
+            templates={templates}
+            installPrompt={installPrompt}
             rawRecoveryData={recoveryData}
             onImport={(next, summary) => {
               commit(next)
@@ -117,7 +172,9 @@ export default function App() {
             }}
             aria-current={screen === tab.id ? 'page' : undefined}
           >
-            <span aria-hidden="true">{tab.icon}</span>
+            <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+              <path d={tab.path} />
+            </svg>
             {tab.label}
           </button>
         ))}

@@ -6,14 +6,22 @@ import {
   newId,
   type ExpenseDraft,
   type ExpenseRecord,
+  type ExpenseTemplate,
   validateDraft,
 } from './domain'
+import { parseStoredTemplate, paymentLink, resolveLinks } from './planValidation'
 
 export const STORAGE_KEY = 'quickspend:data:v1'
 
 interface StorageEnvelopeV1 {
   schemaVersion: 1
   records: ExpenseRecord[]
+  templates?: ExpenseTemplate[]
+}
+
+export interface ExpenseData {
+  records: ExpenseRecord[]
+  templates: ExpenseTemplate[]
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -47,12 +55,13 @@ function parseStoredRecord(value: unknown, index: number): ExpenseRecord {
     time,
     createdAt,
     updatedAt,
+    ...paymentLink(value, `Záznam ${index + 1}`),
   }
 }
 
-export function loadExpenses(storage: Storage = localStorage): ExpenseRecord[] {
+export function loadData(storage: Storage = localStorage): ExpenseData {
   const raw = storage.getItem(STORAGE_KEY)
-  if (raw === null) return []
+  if (raw === null) return { records: [], templates: [] }
 
   let parsed: unknown
   try {
@@ -65,16 +74,37 @@ export function loadExpenses(storage: Storage = localStorage): ExpenseRecord[] {
     throw new Error('Uložené dáta majú nepodporovaný formát a aplikácia ich nebude prepisovať.')
   }
 
-  return parsed.records.map(parseStoredRecord)
+  if (parsed.templates !== undefined && !Array.isArray(parsed.templates)) {
+    throw new Error('Uložené šablóny majú nepodporovaný formát a aplikácia ich nebude prepisovať.')
+  }
+  const records = parsed.records.map(parseStoredRecord)
+  const templates = (parsed.templates ?? []).map(parseStoredTemplate)
+  if (new Set(records.map((record) => record.id)).size !== records.length ||
+    new Set(templates.map((template) => template.id)).size !== templates.length) {
+    throw new Error('Uložené dáta obsahujú duplicitné UUID a aplikácia ich nebude prepisovať.')
+  }
+  return { records: resolveLinks(records, templates), templates }
 }
 
-export function saveExpenses(records: ExpenseRecord[], storage: Storage = localStorage): void {
-  const envelope: StorageEnvelopeV1 = { schemaVersion: 1, records }
+export function loadExpenses(storage: Storage = localStorage): ExpenseRecord[] {
+  return loadData(storage).records
+}
+
+export function saveData(data: Omit<StorageEnvelopeV1, 'schemaVersion'>, storage: Storage = localStorage): void {
+  // Storage may have changed since the app opened. Never overwrite an unreadable envelope.
+  const previous = loadData(storage)
+  const envelope: StorageEnvelopeV1 = {
+    schemaVersion: 1, records: data.records, templates: data.templates ?? previous.templates,
+  }
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(envelope))
   } catch {
     throw new Error('Dáta sa nepodarilo uložiť. Skontroluj voľné miesto v zariadení.')
   }
+}
+
+export function saveExpenses(records: ExpenseRecord[], storage: Storage = localStorage): void {
+  saveData({ records }, storage)
 }
 
 export function createExpense(draft: ExpenseDraft, now = new Date()): ExpenseRecord {

@@ -7,7 +7,7 @@ const manifest: Partial<ManifestOptions> & { version: string } = {
   id: '/quickspend/',
   name: 'QuickSpend',
   short_name: 'QuickSpend',
-  description: 'Rýchle zaznamenávanie osobných výdavkov',
+  description: 'Osobné výdavky, príjmy a plánované platby',
   version: APP_VERSION,
   lang: 'sk',
   start_url: '/quickspend/',
@@ -17,10 +17,10 @@ const manifest: Partial<ManifestOptions> & { version: string } = {
   background_color: '#000000',
   theme_color: '#000000',
   icons: [
-    { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-    { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'icons/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'icons/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
     {
-      src: 'pwa-maskable-512x512.png',
+      src: 'icons/pwa-maskable-512x512.png',
       sizes: '512x512',
       type: 'image/png',
       purpose: 'maskable',
@@ -40,7 +40,9 @@ export default defineConfig({
       manifestFilename: 'manifest.json',
       registerType: 'prompt',
       manifest,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,png,svg,woff2}'] },
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,woff2}', 'icons/favicon.png', 'icons/apple-touch-icon.png'],
+      },
       devOptions: { enabled: false },
     }),
   ],

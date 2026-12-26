@@ -1,9 +1,4 @@
-/*
- * QuickSpend visual theme
- *
- * Change these three palette values while exploring the visual identity.
- * Everything below them only assigns the palette to UI roles.
- */
+/* QuickSpend visual theme */
 :root {
   --black: #000000;
   --white: #ffffff;
@@ -14,7 +9,11 @@
   --on-accent: var(--white);
   --muted: color-mix(in srgb, var(--primary) 68%, transparent);
   --line: color-mix(in srgb, var(--accent) 48%, transparent);
-  --danger: var(--accent);
+  --link: var(--accent);
+  --danger: #b4243c;
+  --remaining-bg: #defaf2;
+  --remaining-line: #72cbb6;
+  --remaining-text: #06594e;
   --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
   --shadow: 0 12px 36px color-mix(in srgb, var(--accent) 12%, transparent);
   color-scheme: light;
@@ -23,5 +22,10 @@
 :root[data-theme="dark"] {
   --background: var(--black);
   --primary: var(--white);
+  --link: #75c4ff;
+  --danger: #ff899b;
+  --remaining-bg: #073631;
+  --remaining-line: #248e7e;
+  --remaining-text: #90f7dd;
   color-scheme: dark;
 }

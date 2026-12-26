@@ -38,7 +38,7 @@ describe('TransferScreen', () => {
     await user.upload(screen.getByLabelText('Vybrať JSON súbor na import'), file)
 
     expect(onImport).toHaveBeenCalledWith(
-      [expect.objectContaining({ amountCents: 420, category: 'health', note: 'Lekáreň' })],
+      { records: [expect.objectContaining({ amountCents: 420, category: 'health', note: 'Lekáreň' })], templates: [] },
       'Pridané: 1, aktualizované: 0, bez zmeny: 0.',
     )
     expect(screen.getByText(/Pridané: 1/)).toBeInTheDocument()
