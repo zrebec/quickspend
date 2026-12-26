@@ -1,15 +1,17 @@
 # QuickSpend · Čas, potvrdenie platieb a mesačné kategórie
 
-**Stav k 26. 12. 2026** — Dokončené implementačné kroky **3 zo 4**. Úprava aj rýchle potvrdenie platby sú overené.
+**Stav k 26. 12. 2026** — Dokončené implementačné kroky **4 zo 4**. Všetky kroky sú overené na pracovnej vetve.
 
 | Údaj pre pokračovanie | Aktuálny stav |
 | --- | --- |
 | Repozitár | QuickSpend, lokálne `/home/zrebec/Projects/quickspend` |
 | Pracovná vetva | `feat/platby-a-mesacne-kategorie`, vytvorená z `main` na `1c98015` s dokončeným variantom 3 |
-| Posledný dokončený bod | 3. Úprava a rýchle potvrdenie platby |
+| Posledný dokončený bod | 4. Piata karta Kategórie |
 | Rozpracované zmeny aplikácie | Žiadne |
-| Ďalšia konkrétna úloha | Krok 4 začne výpočtom mesačných súm v `overview.ts`, kartou Kategórie a navigáciou s piatimi položkami. |
+| Ďalšia konkrétna úloha | Implementácia je dokončená. Zlúčenie do `main` zostáva používateľovi. |
 | Hlavná kontrola | Astra kontroluje výsledky, vedie tento súbor a vytvára commity. Merge do `main` robí používateľ. |
+
+**Poznámka k aktualizácii PWA.** V mobilnej simulácii Chromium sa už otvorená a opätovne načítaná verzia z kroku 2 po stlačení **Aktualizovať** sama obnovila na verziu s piatimi kartami. Ak nová verzia prišla ešte počas úplne prvého otvorenia, pôvodná aplikácia po aktivácii aktualizácie potrebovala ručné obnovenie stránky. V oboch prípadoch zostali dáta dostupné aj offline. Mechanizmus aktualizácie sa v tomto pláne nemenil.
 
 ## Pokračovanie po `/clear` alebo v novej session
 
@@ -99,7 +101,7 @@ Do tohto commitu zahrň úpravu návodu `docs/sablony-a-prijmy.md`. Ukáž, kedy
 
 ### 4. Piata karta Kategórie
 
-- [ ] **Karta Kategórie zobrazí všetky výdavkové kategórie a sumy za vybraný mesiac.**
+- [x] **Karta Kategórie zobrazí všetky výdavkové kategórie a sumy za vybraný mesiac.**
 
 Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šablóny · Dáta**. Nová karta výslovne rozširuje doterajšie štyri karty. Po otvorení aplikácie zostáva predvolený nový výdavok. Tlačidlo **+**, prepínač témy a bezpečné zóny zostávajú dostupné. Kategórie slúžia na prezeranie mesačných súm bez filtrovania Prehľadu.
 
@@ -141,3 +143,8 @@ Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šabl
 | 26. 12. 2026 · 3 | `templates.ts` rozlišuje celú faktúru, čiastočnú úhradu a doplatky. Pribudli testy v `templates.test.ts` a `importExport.test.ts` aj príklady v návode. | `npm test -- src/test/templates.test.ts src/test/importExport.test.ts` prešlo 21 z 21. Obidve konečné ceny uzavrú termín a rôzne plánované sumy toho istého termínu odmietne import. | Dokončiť tlačidlá a detail platby, overiť scenáre v `App.test.tsx` a mobilnom prehliadači. |
 | 26. 12. 2026 · 3 | Prehľad a `PaymentSchedule` zobrazujú dve akcie s termínom. `App.tsx` ukladá oba režimy cez `confirmPayment`. Štýly upravuje `planning.css`, scenáre pokrýva `App.test.tsx`. | V Chromium pri všetkých troch rozmeroch v oboch témach prešli úhrada 54,87 €, čiastočná úhrada 35 €, dvojité ťuknutie na zvyšných 5 €, hypotéka, opätovné načítanie, export a import do prázdneho úložiska. | Spustiť záverečné testy, skontrolovať diff a uložiť krok 3. |
 | 26. 12. 2026 · 3 hotovo | Terra dokončila účtovanie a ovládanie, Luna doplnila testy a Astra overila správanie a aktualizovala návod. Ochrana pred druhým ťuknutím trvá 450 ms po úspešnej fajke. | Prešlo 40 cielených a 97 všetkých testov, lint, typy, produkčný build aj `git diff --check`. Overené aj zrušenie, Escape, chyby zápisu, preskočenie, obnovenie, vrátenie potvrdenia a prijatie výplaty. | Krok 4 začne výpočtom mesačných súm v `overview.ts`, kartou Kategórie a navigáciou s piatimi položkami. |
+| 26. 12. 2026 · 4 | Terra pripravuje `overview.ts`, `CategoriesScreen.tsx`, `MonthHeader.tsx`, `App.tsx` a `styles.css`, Luna testy v `src/test`. Astra aktualizuje `AGENTS.md`, `README.md` a návod. | Po commite `320f665` je pracovný strom čistý. Kontroly pokračujú s Node.js 24. | Porovnať mesačné súčty, overiť navigáciu, gestá, úzke rozloženie a aktualizáciu PWA s offline obnovením. |
+| 26. 12. 2026 · 4 | `monthTotals` zdieľa výpočet medzi Prehľadom a Kategóriami. `CategoriesScreen.tsx` používa `MonthHeader.tsx`. Úpravy v `App.tsx`, návode, README a AGENTS dopĺňajú piatu kartu. Nové sú `overview.test.ts` a `CategoriesScreen.test.tsx`, upravený je `App.test.tsx`. | Prešlo 28 cielených testov v štyroch súboroch vrátane úprav, vymazania, importu, duplicitných výdavkov, doplatku a gest. | Overiť `styles.css`, zostaviť `dist`, skontrolovať rozmery navigácie, všetkých desať súm aj obnovenie po aktualizácii. |
+| 26. 12. 2026 · 4 | `styles.css` obsahuje päť stĺpcov a upravené rozostupy pre malé zariadenia. | Lint a typy prešli. Pri `npm test` na Node.js 24 padol počas štartu jeden proces Vitestu pre `OverviewScreen.test.tsx` s `SIGSEGV`. Cielený beh tohto súboru prešiel. | Zopakovať `npm test -- --maxWorkers=1` a skontrolovať build v prehliadačoch. |
+| 26. 12. 2026 · 4 | Pri posune na koniec zoznamu prepínač témy prekrýval hornú sumu. V `CategoriesScreen.tsx` a `styles.css` zostáva hlavička pri posúvaní pod prepínačom. | 102 testov prešlo s jedným procesom aj pri opakovanom paralelnom behu. Chromium overilo gestá, zhodu súm, aktualizáciu po opätovnom otvorení verzie z kroku 2 a offline načítanie. Playwright WebKit nemá potrebné knižnice. | Zopakovať kontroly po úprave hlavičky a použiť aj lokálny WebKitGTK. |
+| 26. 12. 2026 · 4 hotovo | Astra skontrolovala všetky zmeny vrátane nových súborov a výstupu v `dist`. Overila cesty `/quickspend/`, ikony, verziu `0.0.1`, konfiguráciu GitHub Pages a zhodu súm oboch kariet. | Lint, typy, build a `git diff --check` prešli. Po ďalšom `SIGSEGV` pri štarte `domain.test.ts` prešlo 102 zo 102 testov v 14 súboroch cez `--maxWorkers=1` aj cez `npm test`. Build stále upozorňuje na `inlineDynamicImports`. V Chromium prešli obe témy pri všetkých troch rozmeroch, gestá, platby, import, bezpečné zóny a offline obnovenie. WebKitGTK overil rozloženie pri 320 px. Fyzické zariadenia iOS a Android neboli dostupné. | Implementácia je dokončená. Zlúčenie do `main` zostáva používateľovi. |

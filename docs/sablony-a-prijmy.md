@@ -52,6 +52,12 @@ Príklad pre kurz za 40 € každú nedeľu od 6. decembra 2026.
 
 Január má päť nedieľ, teda plán 200 €. Kým dlhuješ decembrových 5 €, v januári uvidíš samostatný odkaz **Neuhradené za december 2026**. Odkaz otvorí predchádzajúci mesiac. Po úhrade s januárovým dátumom sa 5 € započíta do januárových výdavkov a uzavrie decembrový termín. Na januárové nedele ostane celých 200 €.
 
+## Mesačné súčty v Kategóriách
+
+Otvor **Kategórie** v spodnej lište. Zobrazí sa aktuálny mesiac a všetkých desať výdavkových kategórií vrátane tých, v ktorých si minul 0,00 €. Mesiac zmeníš šípkami alebo potiahnutím po názve mesiaca či celkovej sume. Potiahni doľava na ďalší mesiac alebo doprava na predchádzajúci.
+
+Ak v decembri zaplatíš za kurz 35 € a v januári doplatíš 5 €, v kategórii kurzu sa zvýši decembrová suma o 35 € a januárová o 5 €. Rozhoduje dátum každej úhrady. Príjmy, čakajúce a preskočené termíny výdavky nezvyšujú. Súčet riadkov sa rovná sume **Spolu za mesiac** v **Prehľade** za rovnaký mesiac.
+
 ## Zmeny a história
 
 V karte **Šablóny** nastav pri úprave dátum **Platí od**. Predvolene sa ponúkne najbližší otvorený termín bez úhrady. Staršie termíny zostanú podľa pôvodného pravidla. Už uhradené sumy aj začaté splátky si zachovajú pôvodnú plánovanú sumu. Zmazanie šablóny ukončí plán od dneška a zachová staršie termíny, úhrady a doplatky.

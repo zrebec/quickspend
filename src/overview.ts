@@ -1,17 +1,33 @@
-import { expenseSortKey, isIncome, type ExpenseRecord, type ExpenseTemplate } from './domain'
+import { CATEGORIES, expenseSortKey, isIncome, type Category, type ExpenseRecord, type ExpenseTemplate } from './domain'
 import { occurrences, type Occurrence } from './templates'
 import { shiftMonth } from './calendar'
 
-export function monthOverview(templates: ExpenseTemplate[], records: ExpenseRecord[], month: string) {
-  const visibleRecords = records
-    .filter((record) => record.date.startsWith(month))
-    .sort((left, right) => expenseSortKey(right).localeCompare(expenseSortKey(left)))
+function monthTotals(records: ExpenseRecord[], month: string) {
+  const visibleRecords = records.filter((record) => record.date.startsWith(month))
+  const byCategory = new Map<Category, number>()
   let spent = 0
   let received = 0
-  for (const record of visibleRecords) {
-    if (isIncome(record.category)) received += record.amountCents
-    else spent += record.amountCents
+  for (const { category, amountCents } of visibleRecords) {
+    if (isIncome(category)) received += amountCents
+    else {
+      spent += amountCents
+      byCategory.set(category, (byCategory.get(category) ?? 0) + amountCents)
+    }
   }
+  return { visibleRecords, spent, received, byCategory }
+}
+
+export function monthCategories(records: ExpenseRecord[], month: string) {
+  const { spent, byCategory } = monthTotals(records, month)
+  const categories = CATEGORIES.map((category) => ({
+    ...category, amountCents: byCategory.get(category.id) ?? 0,
+  }))
+  return { spent, categories }
+}
+
+export function monthOverview(templates: ExpenseTemplate[], records: ExpenseRecord[], month: string) {
+  const { visibleRecords, spent, received } = monthTotals(records, month)
+  visibleRecords.sort((left, right) => expenseSortKey(right).localeCompare(expenseSortKey(left)))
 
   const groups = new Map<string, Occurrence[]>()
   const expected: Occurrence[] = []
