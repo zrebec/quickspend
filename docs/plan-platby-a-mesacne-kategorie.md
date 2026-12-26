@@ -1,14 +1,14 @@
 # QuickSpend · Čas, potvrdenie platieb a mesačné kategórie
 
-**Stav k 26. 12. 2026** — Dokončené implementačné kroky **1 zo 4**. Zarovnanie času je overené.
+**Stav k 26. 12. 2026** — Dokončené implementačné kroky **2 zo 4**. Oddeľovač dátumu a času je overený.
 
 | Údaj pre pokračovanie | Aktuálny stav |
 | --- | --- |
 | Repozitár | QuickSpend, lokálne `/home/zrebec/Projects/quickspend` |
 | Pracovná vetva | `feat/platby-a-mesacne-kategorie`, vytvorená z `main` na `1c98015` s dokončeným variantom 3 |
-| Posledný dokončený bod | 1. Zarovnanie času |
+| Posledný dokončený bod | 2. Zvislá čiara medzi dátumom a časom |
 | Rozpracované zmeny aplikácie | Žiadne |
-| Ďalšia konkrétna úloha | Krok 2 pridá zvislú čiaru na ľavý okraj `.time-field` iba v `.entry-details`. |
+| Ďalšia konkrétna úloha | Krok 3 začne v `PaymentSchedule.tsx` a `templates.ts` oddelením úpravy a rýchleho potvrdenia úhrady. |
 | Hlavná kontrola | Astra kontroluje výsledky, vedie tento súbor a vytvára commity. Merge do `main` robí používateľ. |
 
 ## Pokračovanie po `/clear` alebo v novej session
@@ -62,7 +62,7 @@ V `src/components/ExpenseForm.tsx` a `src/entry.css` odlíš časové pole v `.e
 
 ### 2. Zvislá čiara medzi dátumom a časom
 
-- [ ] **Ľavý okraj časového poľa oddeľuje dátum od času.**
+- [x] **Ľavý okraj časového poľa oddeľuje dátum od času.**
 
 V `src/entry.css` použi na časovom poli jemnú zvislú čiaru, napríklad `border-inline-start: 1px solid var(--line)`. Zachovaj odstup od obsahu, pravé zarovnanie z kroku 1 a viditeľný fokus. Použi farbu aktuálnej témy. V dialógoch s poľami pod sebou sa zvislá čiara nezobrazí.
 
@@ -133,3 +133,7 @@ Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šabl
 | 26. 12. 2026 · 1 | Luna upravuje `ExpenseForm.tsx`, `entry.css` a `ExpenseForm.test.tsx` pre nový výdavok aj príjem. | Astra overila čistú vetvu od `252ac52` a spoločný selektor oboch hodnôt `time`. | Skontrolovať diff, testy a zobrazenie dátumu a času v produkčnom zostavení. |
 | 26. 12. 2026 · 1 | `ExpenseForm.tsx` označuje čas cez `.time-field`, `entry.css` zarovnáva čas s ikonou a `ExpenseForm.test.tsx` overuje polia v oboch režimoch. | 8 cielených a 89 všetkých testov, lint, typy, build aj `git diff --check` prešli. Náhľad beží na porte 4173 mimo sandboxu. | Overiť nový záznam v mobilnej simulácii a vytvoriť commit kroku 1. |
 | 26. 12. 2026 · 1 hotovo | Luna pridala samostatný selektor času a testy pre výdavok aj príjem. Astra skontrolovala diff a produkčný náhľad. | 89 testov a všetky kontroly prešli. Chromium v oboch témach pri 320 × 568, 390 × 844 aj 390 × 456 px zobrazilo dátum vľavo a čas vpravo. Overené vyvolanie natívnych výberov, fokus, uloženie 31. 12. 2026 o 23:59 a nezmenený dialóg úpravy. Mobilné zariadenia sú simulované. | Krok 2 pridá zvislú čiaru na ľavý okraj `.time-field` iba v `.entry-details`. |
+| 26. 12. 2026 · 2 | Luna pridáva zvislú čiaru v `src/entry.css`. | Krok 1 je v `348e91e`, pracovný strom bol po commite čistý. | Overiť v produkčnom zostavení farbu, odstup, fokus a veľkosť oboch polí. |
+| 26. 12. 2026 · 2 | V `src/entry.css` má `.time-field` v novom zázname zvislý okraj `var(--line)` a vnútorný odstup 6 px. | 8 cielených testov `ExpenseForm` prešlo. | Skontrolovať všetky testy a zobrazenie čiary pri troch rozmeroch v oboch témach. |
+| 26. 12. 2026 · 2 | `src/entry.css` je pripravené. Lint a typy prešli. | Vitest na Node.js 22 pri štarte pracovníkov hlásil `SIGSEGV` a prechodné syntaktické chyby v rôznych závislostiach aj s `--maxWorkers=1`. Kontrola súborov na disku chybu nezopakovala. | Zopakovať `npm test -- --maxWorkers=1` na Node.js 24, build a mobilnú kontrolu. |
+| 26. 12. 2026 · 2 hotovo | Astra skontrolovala `src/entry.css` a vzhľad produkčného zostavenia v Chromium. | Na Node.js 24.22 prešlo všetkých 89 testov s jedným procesom aj paralelne, build a `git diff --check` prešli. Pri všetkých troch rozmeroch v oboch témach je čiara čitateľná, polia majú viditeľný fokus a aspoň 44 × 44 px. V úprave čiara chýba podľa plánu. | Krok 3 začne v `PaymentSchedule.tsx` a `templates.ts` oddelením úpravy a rýchleho potvrdenia úhrady. |

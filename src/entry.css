@@ -260,6 +260,11 @@
   font-weight: 600;
 }
 
+.entry-details .date-time-row .time-field {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 6px;
+}
+
 .entry-details .date-time-row .time-field time {
   justify-content: flex-end;
 }
