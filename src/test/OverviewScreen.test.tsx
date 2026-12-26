@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { OverviewScreen } from '../components/OverviewScreen'
 import type { ExpenseRecord } from '../domain'
+
+const noPlans = { templates: [], onConfirmTemplate: vi.fn(), onSkipTemplate: vi.fn() }
 
 describe('OverviewScreen', () => {
   it('shows current-month records and their total', () => {
@@ -31,10 +33,11 @@ describe('OverviewScreen', () => {
       },
     ]
 
-    render(<OverviewScreen records={records} onUpdate={vi.fn()} onDelete={vi.fn()} />)
+    render(<OverviewScreen {...noPlans} records={records} onUpdate={vi.fn()} onDelete={vi.fn()} />)
     expect(screen.getByText(/12,55/)).toBeInTheDocument()
     expect(screen.getByText('Obed')).toBeInTheDocument()
-    expect(screen.getByText('Bez poznámky')).toBeInTheDocument()
+    expect(screen.getByText('Potraviny')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Zostáva zaplatiť' })).toHaveTextContent('0,00 €')
   })
 
   it('edits a record with the shared validated form', async () => {
@@ -53,7 +56,7 @@ describe('OverviewScreen', () => {
     }
     const onUpdate = vi.fn()
 
-    render(<OverviewScreen records={[record]} onUpdate={onUpdate} onDelete={vi.fn()} />)
+    render(<OverviewScreen {...noPlans} records={[record]} onUpdate={onUpdate} onDelete={vi.fn()} />)
     await user.click(screen.getByRole('button', { name: 'Upraviť' }))
     const amount = screen.getByRole('textbox', { name: 'Suma' })
     await user.clear(amount)
@@ -81,10 +84,36 @@ describe('OverviewScreen', () => {
     const onDelete = vi.fn()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
 
-    render(<OverviewScreen records={[record]} onUpdate={vi.fn()} onDelete={onDelete} />)
+    render(<OverviewScreen {...noPlans} records={[record]} onUpdate={vi.fn()} onDelete={onDelete} />)
     await user.click(screen.getByRole('button', { name: 'Zmazať' }))
 
     expect(window.confirm).toHaveBeenCalledOnce()
     expect(onDelete).toHaveBeenCalledWith(record)
+  })
+
+  it('swipes the month in both directions and ignores scrolling, taps and cancelled gestures', () => {
+    render(<OverviewScreen {...noPlans} records={[]} onUpdate={vi.fn()} onDelete={vi.fn()} />)
+    const header = screen.getByText('Zostáva zaplatiť')
+    const now = new Date()
+    const label = (offset: number) => new Intl.DateTimeFormat('sk-SK', {
+      year: 'numeric', month: 'long',
+    }).format(new Date(now.getFullYear(), now.getMonth() + offset, 1))
+    const swipe = (dx: number, dy: number, cancel = false) => {
+      const start = { identifier: 1, clientX: 150, clientY: 120 }
+      fireEvent.touchStart(header, { touches: [start] })
+      if (cancel) fireEvent.touchCancel(header)
+      fireEvent.touchEnd(header, {
+        touches: [], changedTouches: [{ ...start, clientX: 150 + dx, clientY: 120 + dy }],
+      })
+    }
+
+    swipe(-90, 8)
+    expect(screen.getByText(label(1))).toBeInTheDocument()
+    swipe(100, 160)
+    swipe(15, 2)
+    swipe(100, 2, true)
+    expect(screen.getByText(label(1))).toBeInTheDocument()
+    swipe(85, 6)
+    expect(screen.getByText(label(0))).toBeInTheDocument()
   })
 })

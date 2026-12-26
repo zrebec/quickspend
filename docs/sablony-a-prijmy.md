@@ -1,0 +1,60 @@
+# Ako plánovať platby a príjmy v QuickSpend
+
+## Kedy vznikne prvá platba
+
+| Čo potrebuješ | Kde začať | Čo sa započíta hneď |
+|---|---|---|
+| Už si zaplatil hypotéku | **Nový → Výdavok → Pridať ako šablónu** | Uložený výdavok. Ďalší termín čaká na potvrdenie. |
+| Chceš naplánovať budúcu platbu | **Šablóny → Nová šablóna → Výdavok** | Prvá splátka sa zobrazí v pláne príslušného mesiaca. |
+| Dostal si odmenu | **Nový → Príjem** | Celá prijatá suma. |
+| Čakáš pravidelnú výplatu | **Šablóny → Nová šablóna → Príjem** | Vo výhľade sa zobrazí očakávaná suma. |
+
+Ak v decembri 2026 uložíš hypotéku za 600 € a zaškrtneš **Pridať ako šablónu**, v decembri bude jeden zaplatený výdavok. Od januára 2027 sa každý mesiac objaví nový termín na potvrdenie. Samotné otvorenie ďalšieho mesiaca nevytvára žiadne záznamy o úhrade.
+
+## Opakovanie
+
+Šablóna má sumu za **jeden termín**, kategóriu, voliteľný názov, prvý dátum a čas. V časti **Viac možností** môžeš určiť posledný deň opakovania vrátane. Bez neho plán pokračuje aj v ďalších rokoch.
+
+- **Týždenne** vyber jeden alebo viac dní. Od utorka 15. decembra 2026 pripadnú na utorky a nedele termíny 15., 20., 22., 27. a 29. decembra. Pri sume 40 € uvidíš v náhľade 200 € za december a 360 € za deväť januárových termínov. Ak pri novej šablóne odznačíš deň prvej splátky, formulár ponúkne najbližší vybraný deň.
+- **Mesačne** vychádza z dňa prvej platby. Po 31. januári nasleduje 28. alebo 29. február a potom opäť 31. marec.
+- **Ročne** zachová mesiac a deň. Pri splatnosti 29. februára sa v bežnom roku použije 28. február. V priestupnom roku sa vráti 29. február.
+
+Náhľad vo formulári sa mení spolu so sumou, dátumom a frekvenciou. Pri vytvorení šablóny z už uloženej platby ukazuje iba ďalšie termíny.
+
+## Potvrdenie a doplatky
+
+V **Prehľade** ťukni na koliesko s dňom splatnosti. Môžeš zmeniť sumu aj dátum úhrady. Predvolený je deň splatnosti. Pri platbe v iný deň vyber skutočný dátum.
+
+Príklad pre kurz za 40 € každú nedeľu od 6. decembra 2026.
+
+| Stav v decembri | Spolu za mesiac | Zostáva zaplatiť |
+|---|---:|---:|
+| Štyri nedele čakajú na potvrdenie | 0 € | 160 € |
+| Prvé dve platby sú uhradené | 80 € | 80 € |
+| Z tretej platby si uhradil 35 € | 115 € | 45 € |
+| Posledný termín si preskočil | 115 € | 5 € |
+| Zvyšných 5 € si doplatil v januári | 115 € | 0 € |
+
+- Napoly vyplnené koliesko označuje čiastočnú úhradu. Tlačidlo **Doplatiť 5,00 €** predvyplní zvyšok. Ďalšia pravidelná platba ostane na 40 €.
+- **Preskočiť termín** alebo **Preskočiť doplatok** vynechá iba vybranú sumu. V tom istom koliesku môžeš termín obnoviť. Uzavreté skupiny nájdeš pod **Vybavené termíny**.
+- **Vrátiť potvrdenie** po odsúhlasení odstráni konkrétnu úhradu. Zvyšok sa prepočíta z ostatných úhrad daného termínu.
+
+Január má päť nedieľ, teda plán 200 €. Kým dlhuješ decembrových 5 €, v januári uvidíš samostatný odkaz **Neuhradené za december 2026**. Odkaz otvorí predchádzajúci mesiac. Po úhrade s januárovým dátumom sa 5 € započíta do januárových výdavkov a uzavrie decembrový termín. Na januárové nedele ostane celých 200 €.
+
+## Zmeny a história
+
+V karte **Šablóny** nastav pri úprave dátum **Platí od**. Predvolene sa ponúkne najbližší otvorený termín bez úhrady. Staršie termíny zostanú podľa pôvodného pravidla. Už uhradené sumy aj začaté splátky si zachovajú pôvodnú plánovanú sumu. Zmazanie šablóny ukončí plán od dneška a zachová staršie termíny, úhrady a doplatky.
+
+## Príjmy a mesačný rozdiel
+
+Ak čakáš výplatu 1 800 € a príde 1 760 €, otvor ju v **Prehľade**, zadaj skutočnú sumu a potvrď prijatie. Do príjmov vstúpi 1 760 € a termín sa uzavrie. Budúci mesiac sa opäť ponúkne 1 800 €.
+
+Keď má mesiac prijatý alebo očakávaný príjem, pod dvoma sumami výdavkov sa zobrazí súhrn. Napríklad si prijal 1 600 €, zaplatil 750 €, na úhradu čaká ďalších 120 € a očakávaš odmenu 150 €.
+
+| Údaj | Výpočet za vybraný mesiac | Výsledok |
+|---|---|---:|
+| Rozdiel | Prijaté mínus zaplatené | 850 € |
+| Po úhradách zostane | Rozdiel mínus čakajúce výdavky | 730 € |
+| Výhľad → Odhad na konci mesiaca | Po úhradách plus očakávané príjmy | 880 € |
+
+Všetky tri sumy opisujú iba zvolený mesiac. Počiatočný zostatok účtu a zostatky z iných mesiacov sa do nich nezapočítavajú.

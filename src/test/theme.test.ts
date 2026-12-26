@@ -22,7 +22,14 @@ describe('theme preferences', () => {
   })
 
   it('applies the theme to the document root', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    document.head.append(meta)
     applyTheme('light')
     expect(document.documentElement.dataset.theme).toBe('light')
+    expect(meta.content).toBe('#ffffff')
+    applyTheme('dark')
+    expect(meta.content).toBe('#000000')
+    meta.remove()
   })
 })

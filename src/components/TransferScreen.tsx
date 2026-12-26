@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import type { ExpenseRecord } from '../domain'
+import type { ExpenseRecord, ExpenseTemplate } from '../domain'
+import type { ExpenseData } from '../storage'
+import { InstallCard } from './InstallCard'
+import type { InstallEvent } from '../useInstallPrompt'
 import { createExport, mergeImport } from '../importExport'
 import {
   checkStoragePersistence,
@@ -9,7 +12,9 @@ import {
 
 interface TransferScreenProps {
   records: ExpenseRecord[]
-  onImport: (records: ExpenseRecord[], summary: string) => void
+  templates?: ExpenseTemplate[]
+  installPrompt?: { installed: boolean; installEvent: InstallEvent | null; clearInstallEvent: () => void }
+  onImport: (data: ExpenseData, summary: string) => void
   rawRecoveryData?: string | null
 }
 
@@ -29,7 +34,7 @@ const fileDate = (): string => new Date().toISOString().slice(0, 10)
 
 type PersistenceViewStatus = StoragePersistenceStatus | 'checking' | 'requesting'
 
-export function TransferScreen({ records, onImport, rawRecoveryData }: TransferScreenProps) {
+export function TransferScreen({ records, templates = [], installPrompt, onImport, rawRecoveryData }: TransferScreenProps) {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [persistenceStatus, setPersistenceStatus] = useState<PersistenceViewStatus>('checking')
   const [persistenceRequested, setPersistenceRequested] = useState(false)
@@ -68,7 +73,7 @@ export function TransferScreen({ records, onImport, rawRecoveryData }: TransferS
   })()
 
   const exportData = () => {
-    const content = JSON.stringify(createExport(records), null, 2)
+    const content = JSON.stringify(createExport(records, new Date(), templates), null, 2)
     downloadText(content, `quickspend-${fileDate()}.json`)
     setMessage({ type: 'success', text: `Exportovaných záznamov: ${records.length}.` })
   }
@@ -83,9 +88,9 @@ export function TransferScreen({ records, onImport, rawRecoveryData }: TransferS
     }
 
     try {
-      const result = mergeImport(await file.text(), records)
+      const result = mergeImport(await file.text(), records, new Date(), templates)
       const summary = `Pridané: ${result.added}, aktualizované: ${result.updated}, bez zmeny: ${result.unchanged}.`
-      onImport(result.records, summary)
+      onImport({ records: result.records, templates: result.templates }, summary)
       setMessage({ type: 'success', text: summary })
     } catch (caught) {
       setMessage({
@@ -107,7 +112,7 @@ export function TransferScreen({ records, onImport, rawRecoveryData }: TransferS
         <span className="card-icon" aria-hidden="true">↓</span>
         <div>
           <h2>Exportovať JSON</h2>
-          <p>Stiahne všetkých {records.length} záznamov v čitateľnom formáte.</p>
+          <p>Stiahne všetky záznamy ({records.length}) aj šablóny s históriou ({templates.length}).</p>
         </div>
         <button className="button primary" type="button" onClick={exportData} disabled={recoveryMode}>
           Stiahnuť zálohu
@@ -156,6 +161,8 @@ export function TransferScreen({ records, onImport, rawRecoveryData }: TransferS
           </button>
         )}
       </article>
+
+      <InstallCard {...installPrompt} />
 
       {recoveryMode && (
         <article className="transfer-card recovery-card">

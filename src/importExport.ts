@@ -7,7 +7,9 @@ import {
   newId,
   parseAmountToCents,
   type ExpenseRecord,
+  type ExpenseTemplate,
 } from './domain'
+import { parseStoredTemplate, paymentLink, resolveLinks } from './planValidation'
 
 export interface QuickSpendExportRecordV1 {
   id?: string
@@ -18,6 +20,9 @@ export interface QuickSpendExportRecordV1 {
   time: string
   createdAt?: string
   updatedAt?: string
+  templateId?: string
+  dueDate?: string
+  plannedCents?: number
 }
 
 export interface QuickSpendExportV1 {
@@ -27,6 +32,7 @@ export interface QuickSpendExportV1 {
   currency: 'EUR'
   exportedAt: string
   records: QuickSpendExportRecordV1[]
+  templates?: ExpenseTemplate[]
 }
 
 export interface ImportResult {
@@ -34,6 +40,7 @@ export interface ImportResult {
   added: number
   updated: number
   unchanged: number
+  templates: ExpenseTemplate[]
 }
 
 interface NormalizedImport {
@@ -45,6 +52,9 @@ interface NormalizedImport {
   time: string
   createdAt?: string
   updatedAt?: string
+  templateId?: string
+  dueDate?: string
+  plannedCents?: number
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -88,6 +98,7 @@ function normalizeRecord(value: unknown, index: number): NormalizedImport {
     time: value.time,
     createdAt: value.createdAt,
     updatedAt: value.updatedAt,
+    ...paymentLink(value, prefix),
   }
 }
 
@@ -100,9 +111,16 @@ const sameContent = (left: ExpenseRecord, right: NormalizedImport): boolean =>
   left.category === right.category &&
   left.note === right.note &&
   left.date === right.date &&
-  left.time === right.time
+  left.time === right.time &&
+  (right.templateId === undefined || left.templateId === right.templateId) &&
+  (right.dueDate === undefined || (left.dueDate === right.dueDate && left.plannedCents === right.plannedCents))
 
-export function createExport(records: ExpenseRecord[], now = new Date()): QuickSpendExportV1 {
+function linkFields({ templateId, dueDate, plannedCents }: Pick<ExpenseRecord, 'templateId' | 'dueDate' | 'plannedCents'>) {
+  if (!templateId) return {}
+  return dueDate ? { templateId, dueDate, plannedCents } : { templateId }
+}
+
+export function createExport(records: ExpenseRecord[], now = new Date(), templates: ExpenseTemplate[] = []): QuickSpendExportV1 {
   return {
     format: 'quickspend',
     schemaVersion: 1,
@@ -118,7 +136,9 @@ export function createExport(records: ExpenseRecord[], now = new Date()): QuickS
       time: record.time,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,
+      ...linkFields(record),
     })),
+    ...(templates.length ? { templates } : {}),
   }
 }
 
@@ -126,6 +146,7 @@ export function mergeImport(
   text: string,
   currentRecords: ExpenseRecord[],
   now = new Date(),
+  currentTemplates: ExpenseTemplate[] = [],
 ): ImportResult {
   let parsed: unknown
   try {
@@ -147,6 +168,13 @@ export function mergeImport(
   }
 
   const imported = parsed.records.map(normalizeRecord)
+  if (parsed.templates !== undefined && !Array.isArray(parsed.templates)) {
+    throw new Error('Súbor obsahuje neplatné šablóny.')
+  }
+  const importedTemplates = (parsed.templates ?? []).map(parseStoredTemplate)
+  if (new Set(importedTemplates.map((template) => template.id)).size !== importedTemplates.length) {
+    throw new Error('Import obsahuje duplicitné UUID šablón.')
+  }
   const ids = imported.flatMap((record) => (record.id ? [record.id] : []))
   if (new Set(ids).size !== ids.length) {
     throw new Error('Import obsahuje duplicitné UUID.')
@@ -202,6 +230,7 @@ export function mergeImport(
         time: record.time,
         createdAt: record.createdAt ?? existing.createdAt,
         updatedAt: timestamp,
+        ...linkFields(record.templateId ? record : existing),
       }
       updated += 1
       continue
@@ -216,9 +245,16 @@ export function mergeImport(
       time: record.time,
       createdAt: record.createdAt ?? timestamp,
       updatedAt: timestamp,
+      ...linkFields(record),
     })
     added += 1
   }
 
-  return { records: merged, added, updated, unchanged }
+  const templates = [...currentTemplates]
+  for (const template of importedTemplates) {
+    const index = templates.findIndex((item) => item.id === template.id)
+    if (index >= 0) templates[index] = template
+    else templates.push(template)
+  }
+  return { records: resolveLinks(merged, templates), templates, added, updated, unchanged }
 }

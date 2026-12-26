@@ -36,8 +36,9 @@ describe('date and draft validation', () => {
 })
 
 describe('categories', () => {
-  it('contains all nine selectable categories', () => {
-    expect(CATEGORIES).toHaveLength(9)
+  it('contains all ten selectable categories', () => {
+    expect(CATEGORIES).toHaveLength(10)
+    expect(isCategory('ds')).toBe(true)
     expect(isCategory('entertainment')).toBe(true)
     expect(isCategory('recurring')).toBe(true)
     expect(isCategory('other')).toBe(true)

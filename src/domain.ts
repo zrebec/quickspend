@@ -7,10 +7,13 @@ export const CATEGORY_IDS = [
   'pets',
   'entertainment',
   'recurring',
+  'ds',
   'other',
 ] as const
 
-export type Category = (typeof CATEGORY_IDS)[number]
+const INCOME_IDS = ['salary', 'sideIncome', 'otherIncome'] as const
+export type Category = (typeof CATEGORY_IDS)[number] | (typeof INCOME_IDS)[number]
+export const isIncome = (category: Category) => INCOME_IDS.some((id) => id === category)
 
 export interface CategoryOption {
   id: Category
@@ -27,7 +30,14 @@ export const CATEGORIES: readonly CategoryOption[] = [
   { id: 'pets', label: 'Domáci miláčikovia', emoji: '🐾' },
   { id: 'entertainment', label: 'Zábava', emoji: '🎉' },
   { id: 'recurring', label: 'Paušálne náklady', emoji: '📅' },
+  { id: 'ds', label: 'D/s', emoji: '♡' },
   { id: 'other', label: 'Ostatné', emoji: '📦' },
+]
+
+export const INCOME_CATEGORIES: readonly CategoryOption[] = [
+  { id: 'salary', label: 'Výplata', emoji: '💼' },
+  { id: 'sideIncome', label: 'Vedľajší príjem', emoji: '💶' },
+  { id: 'otherIncome', label: 'Ostatné', emoji: '📥' },
 ]
 
 export interface ExpenseRecord {
@@ -39,6 +49,33 @@ export interface ExpenseRecord {
   time: string
   createdAt: string
   updatedAt: string
+  templateId?: string
+  dueDate?: string
+  plannedCents?: number
+}
+
+export interface Schedule {
+  frequency: 'weekly' | 'monthly' | 'yearly'
+  weekdays: number[]
+  until?: string
+}
+
+export interface TemplateRule extends Schedule {
+  firstDate: string
+  amountCents: number
+  category: Category
+  note: string
+  day: number
+  time: string
+}
+
+export interface ExpenseTemplate extends TemplateRule {
+  id: string
+  createdAt: string
+  updatedAt: string
+  skippedDates: string[]
+  history: TemplateRule[]
+  stoppedOn?: string
 }
 
 export interface ExpenseDraft {
@@ -54,7 +91,7 @@ export type ValidationResult<T> =
   | { ok: false; error: string }
 
 export const isCategory = (value: unknown): value is Category =>
-  typeof value === 'string' && CATEGORY_IDS.some((category) => category === value)
+  typeof value === 'string' && [...CATEGORY_IDS, ...INCOME_IDS].some((category) => category === value)
 
 export function parseAmountToCents(value: unknown): ValidationResult<number> {
   if (typeof value !== 'string' && typeof value !== 'number') {
@@ -151,9 +188,9 @@ export const expenseSortKey = (expense: ExpenseRecord): string =>
   `${expense.date}T${expense.time}|${expense.createdAt}`
 
 export const categoryFor = (id: Category): CategoryOption =>
-  CATEGORIES.find((category) => category.id === id) ?? CATEGORIES[2]
+  (isIncome(id) ? INCOME_CATEGORIES : CATEGORIES).find((category) => category.id === id) ?? CATEGORIES[2]
 
-export const formatExpenseDate = (expense: ExpenseRecord): string => {
+export const formatExpenseDate = (expense: Pick<ExpenseRecord, 'date' | 'time'>): string => {
   const [year, month, day] = expense.date.split('-').map(Number)
   return `${new Intl.DateTimeFormat('sk-SK', {
     day: 'numeric',

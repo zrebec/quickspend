@@ -1,0 +1,257 @@
+/* Shared controls for entries, schedules and receipts. */
+.segments,
+.weekdays {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+
+.segments {
+  padding: 3px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--background));
+}
+
+.segments button,
+.weekdays button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 3px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.weekdays button {
+  min-width: 44px;
+  border: 1px solid var(--line);
+}
+
+.segments button[aria-pressed=true],
+.weekdays button[aria-pressed=true] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+@media (max-width: 375px) {
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+  }
+
+  .date-time-row input {
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 350px) {
+  .date-time-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.schedule,
+.planning-form {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.field select {
+  font: inherit;
+  color: var(--primary);
+  background: var(--background);
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  border-radius: 14px;
+}
+
+.planning-form .field > span:first-child,
+.planning-form .amount-field > span:first-child {
+  margin-bottom: 5px;
+}
+
+.planning-form .amount-input-wrap input {
+  height: 48px;
+  font-size: 1.5rem;
+}
+
+.planning-form .field > input {
+  min-height: 48px;
+}
+
+.planning-form .button {
+  padding-inline: 12px;
+  min-height: 48px;
+}
+
+.new-template,
+.skip-payment {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.skip-payment {
+  margin-top: 12px;
+}
+
+.plan-preview,
+.income-summary,
+.previous-due {
+  background: color-mix(in srgb, var(--accent) 8%, var(--background));
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.plan-preview > div,
+.income-summary > div,
+.income-summary details > div,
+.previous-due,
+.payment-history > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.plan-preview > div + div,
+.income-summary > div + div,
+.income-summary details > div + div {
+  padding-top: 8px;
+}
+
+.plan-preview strong::first-letter {
+  text-transform: uppercase;
+}
+
+.plan-preview small {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.plan-error {
+  color: var(--danger);
+}
+
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--link);
+}
+
+.income-summary {
+  margin-bottom: 12px;
+}
+
+.income-summary:has(details:not([open])) {
+  padding-bottom: 0;
+}
+
+.income-summary strong {
+  font-size: 0.95rem;
+}
+
+.previous-due {
+  width: 100%;
+  min-height: 44px;
+  font-weight: 650;
+  cursor: pointer;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid currentColor;
+}
+
+.payment-amount.income {
+  color: var(--remaining-text);
+}
+
+.closed-terms {
+  margin-top: 12px;
+}
+
+.terms {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.row-actions .term {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 44px;
+  padding: 3px 4px;
+  font-size: 0.76rem;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  width: 24px;
+  height: 24px;
+  font-size: 0.9rem;
+}
+
+.dot.paid {
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.dot.partial {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.dot.skipped {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.payment-history {
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.payment-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px;
+}
+
+.payment-fields input {
+  padding-inline: 8px;
+}
+
+.dialog-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.dialog-header .icon-button {
+  flex-shrink: 0;
+}
+
+.edit-dialog {
+  overscroll-behavior: contain;
+}
