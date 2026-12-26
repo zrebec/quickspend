@@ -121,15 +121,28 @@ export function toggleSkip(templates: ExpenseTemplate[], item: Occurrence, now =
   })
 }
 
-export function confirmPayment(item: Occurrence, amount: string, date: string, now = new Date()): ExpenseRecord {
+export type PaymentMode = 'full' | 'partial'
+
+export function confirmPayment(
+  item: Occurrence, amount: string, date: string, mode: PaymentMode = 'full', now = new Date(),
+): ExpenseRecord {
   if (!item.remaining) throw new Error('Termín je už uzavretý.')
   const { time, category, note, amountCents } = item.rule
   const checked = validateDraft({ amount, date, category, note, time: paymentTime(date, time) })
   if (!checked.ok) throw new Error(checked.error)
+  const firstBill = !isIncome(category) && !item.payments.length
+  const actual = checked.value.amountCents
+  if (firstBill && mode === 'partial' && actual >= item.remaining) {
+    throw new Error('Čiastočná úhrada musí byť nižšia ako plánovaná suma.')
+  }
+  if (item.payments.length && actual > item.remaining) {
+    throw new Error('Doplatok nesmie byť vyšší ako zostatok.')
+  }
   const timestamp = now.toISOString()
   return {
     ...checked.value, id: newId(), templateId: item.templateId, dueDate: item.date,
-    plannedCents: amountCents, createdAt: timestamp, updatedAt: timestamp,
+    plannedCents: firstBill && mode === 'full' ? actual : amountCents,
+    createdAt: timestamp, updatedAt: timestamp,
   }
 }
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { monthly } from '../calendar'
 import type { ExpenseRecord } from '../domain'
 import { createExport, mergeImport } from '../importExport'
+import { monthOverview } from '../overview'
+import { confirmPayment, createTemplate, makeRule, occurrences } from '../templates'
 
 const now = new Date('2026-09-14T12:00:00.000Z')
 const base: ExpenseRecord = {
@@ -33,6 +36,30 @@ describe('QuickSpend import and export', () => {
       currency: 'EUR',
       records: [{ amount: '25.35', category: 'groceries' }],
     })
+  })
+
+  it('round-trips an adjusted invoice and a later split payment, rejecting mismatched prices atomically', () => {
+    const template = createTemplate(makeRule({
+      amount: '55', note: 'Telefón a internet', category: 'recurring', date: base.date, time: base.time,
+    }, monthly), now)
+    const september = occurrences([template], [], '2026-09')[0]
+    const october = occurrences([template], [], '2026-10')[0]
+    const full = confirmPayment(september, '54.87', september.date, 'full', now)
+    const partial = confirmPayment(october, '35', october.date, 'partial', now)
+    const balance = occurrences([template], [partial], '2026-10')[0]
+    const extra = confirmPayment(balance, '20', '2026-11-02', 'full', now)
+    const file = createExport([full, partial, extra], now, [template])
+    const { records, templates } = mergeImport(JSON.stringify(file), [], now)
+    expect(records).toEqual([full, partial, extra])
+    expect(templates).toEqual([template])
+    expect(monthOverview(templates, records, '2026-09')).toMatchObject({ remaining: 0, spent: 5487 })
+    expect(monthOverview(templates, records, '2026-10')).toMatchObject({ remaining: 0, spent: 3500 })
+    expect(monthOverview(templates, records, '2026-11')).toMatchObject({ remaining: 5500, spent: 2000 })
+
+    file.records[2].plannedCents = 2000
+    const local = [base]
+    expect(() => mergeImport(JSON.stringify(file), local, now)).toThrow(/rozdielne plánované sumy/)
+    expect(local).toEqual([base])
   })
 
   it('lets an imported composite conflict replace the note', () => {

@@ -100,14 +100,21 @@
   min-height: 48px;
 }
 
-.new-template,
-.skip-payment {
+.new-template {
   width: 100%;
   margin-bottom: 18px;
 }
 
-.skip-payment {
-  margin-top: 12px;
+.payment-options {
+  margin: 12px 0 18px;
+}
+
+.payment-options button {
+  padding-inline: 12px;
+}
+
+.payment-options button:last-child {
+  flex: 1;
 }
 
 .plan-preview,
@@ -198,6 +205,46 @@ summary {
   flex-wrap: wrap;
   flex: 1 1 auto;
   gap: 2px;
+}
+
+.payment-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.payment-target {
+  margin-right: 4px;
+  text-align: right;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.payment-target strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+.payment-actions button {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.payment-actions .edit-payment {
+  background: var(--accent-soft);
+}
+
+.payment-actions svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .row-actions .term {

@@ -47,7 +47,31 @@ describe('kalendár', () => {
 
 describe('platby, príjmy a doplatky', () => {
   const dec = occurrences([template], [], '2026-12')[0]
-  const paid = confirmPayment(dec, '35', '2026-12-16', now)
+  const paid = confirmPayment(dec, '35', '2026-12-16', 'partial', now)
+
+  it.each([['54,87', 5487], ['55.16', 5516]])('closes a variable invoice at %s without changing the next term', (amount, cents) => {
+    const bill = createTemplate(makeRule({ ...draft, amount: '55', note: 'Telefón a internet' }, monthly))
+    const item = occurrences([bill], [], '2026-12')[0]
+    const payment = confirmPayment(item, amount, '2026-12-18')
+    expect(payment).toMatchObject({
+      amountCents: cents, plannedCents: cents, templateId: bill.id, dueDate: draft.date,
+      date: '2026-12-18', note: bill.note, category: bill.category, time: bill.time,
+    })
+    expect(monthOverview([bill], [payment], '2026-12')).toMatchObject({ remaining: 0, spent: cents })
+    expect(monthOverview([bill], [payment], '2027-01')).toMatchObject({ remaining: 5500, previousDue: 0 })
+  })
+
+  it('rejects invalid payments, overpayments of a balance and payments on skipped or settled dates', () => {
+    expect(() => confirmPayment(dec, '0', dec.date)).toThrow()
+    expect(() => confirmPayment(dec, '40', '2026-02-29')).toThrow()
+    expect(() => confirmPayment(dec, '40', dec.date, 'partial')).toThrow()
+    expect(() => confirmPayment(dec, '40.01', dec.date, 'partial')).toThrow()
+    const balance = occurrences([template], [paid], '2026-12')[0]
+    expect(() => confirmPayment(balance, '5,01', dec.date)).toThrow()
+    const skipped = occurrences(toggleSkip([template], dec), [], '2026-12')[0]
+    const settled = occurrences([template], [confirmPayment(dec, '40', dec.date)], '2026-12')[0]
+    for (const item of [skipped, settled]) expect(() => confirmPayment(item, '40', dec.date)).toThrow()
+  })
 
   it('keeps the unpaid balance in December and books a later settlement only once in January', () => {
     const partial = monthOverview([template], [paid], '2026-12')
@@ -56,6 +80,10 @@ describe('platby, príjmy a doplatky', () => {
       remaining: 4000, previousDue: 500, spent: 0,
     })
     const extra = confirmPayment(partial.pending[0][0], '5', '2027-01-02')
+    expect([paid, extra]).toMatchObject([
+      { amountCents: 3500, plannedCents: 4000, templateId: template.id, dueDate: dec.date },
+      { amountCents: 500, plannedCents: 4000, templateId: template.id, dueDate: dec.date },
+    ])
     expect(monthOverview([template], [paid, extra], '2026-12')).toMatchObject({
       remaining: 0, spent: 3500, pending: [],
     })
@@ -115,7 +143,7 @@ describe('zálohy a staršie údaje', () => {
     const revised = updateTemplate(original, makeRule({ ...draft, date: '2027-01-05' }, monthly))
     const items = occurrences([revised], [], '2026-12')
     const templates = toggleSkip([revised], items[1])
-    const paid = confirmPayment(items[0], '35', items[0].date, now)
+    const paid = confirmPayment(items[0], '35', items[0].date, 'partial', now)
     const income = { ...paid, id: crypto.randomUUID(), category: 'salary' as const,
       templateId: undefined, dueDate: undefined, plannedCents: undefined }
     saveData({ records: [paid, income], templates })
@@ -132,7 +160,7 @@ describe('zálohy a staršie údaje', () => {
     const valid = createExport([], now, [template])
     const invalid = { ...valid, templates: [{ ...template, history: [template] }] }
     expect(() => mergeImport(JSON.stringify(invalid), [], now, [template])).toThrow(/Šablóna 1/)
-    const paid = confirmPayment(occurrences([template], [], '2026-12')[0], '35', draft.date)
+    const paid = confirmPayment(occurrences([template], [], '2026-12')[0], '35', draft.date, 'partial')
     const file = createExport([paid], now, [template])
     file.records[0].dueDate = '2026-02-29'
     expect(() => mergeImport(JSON.stringify(file), [], now)).toThrow(/väzbu/)

@@ -4,9 +4,12 @@ import {
   amountForInput, categoryFor, formatCurrency, formatExpenseDate, isIncome, parseAmountToCents,
   type ExpenseRecord,
 } from '../domain'
-import type { Occurrence } from '../templates'
+import type { Occurrence, PaymentMode } from '../templates'
 import { Sheet } from './EditDialog'
 import { PaymentRow } from './PaymentRow'
+
+const paymentName = ({ rule }: Occurrence) => rule.note || categoryFor(rule.category).label
+const termLabel = (item: Occurrence) => `${paymentName(item)}, ${dateLabel(item.date)}`
 
 function statusOf(item: Occurrence) {
   if (item.skipped) return 'Preskočené'
@@ -14,9 +17,10 @@ function statusOf(item: Occurrence) {
   return item.payments.length ? 'Doplatiť' : 'Čaká'
 }
 
-export function PaymentSchedule({ groups, onOpen }: {
+export function PaymentSchedule({ groups, onOpen, onQuickConfirm }: {
   groups: Occurrence[][]
   onOpen: (item: Occurrence) => void
+  onQuickConfirm?: (item: Occurrence) => void
 }) {
   return (
     <ul className="payment-list">
@@ -39,11 +43,10 @@ export function PaymentSchedule({ groups, onOpen }: {
             <div className="terms">
               {items.map((item) => {
                 const state = statusOf(item)
-                const name = item.rule.note || categoryFor(item.rule.category).label
                 const amount = item.remaining || item.paid || item.rule.amountCents
                 return (
                   <button type="button" key={item.date} className="term"
-                    aria-label={`${name}, ${dateLabel(item.date)}, ${state}, ${formatCurrency(amount)}`}
+                    aria-label={`${termLabel(item)}, ${state}, ${formatCurrency(amount)}`}
                     onClick={() => onOpen(item)}>
                     <span className={item.skipped ? 'dot skipped' : !item.remaining ? 'dot paid' : item.paid ? 'dot partial' : 'dot'}>
                       {item.skipped ? '–' : !item.remaining ? '✓' : ''}
@@ -53,10 +56,33 @@ export function PaymentSchedule({ groups, onOpen }: {
                 )
               })}
             </div>
-            {remaining > 0 && (
-              <button type="button" className="confirm-payment" onClick={() => onOpen(first)}>
-                {partial ? `Doplatiť ${formatCurrency(partial.remaining)}` : received ? 'Prijať' : 'Potvrdiť'}
-              </button>
+            {remaining > 0 && onQuickConfirm && (
+              <div className="payment-actions">
+                {items.length > 1 && (
+                  <div className="payment-target">
+                    {dateLabel(first.date)}
+                    <strong>{formatCurrency(first.remaining)}</strong>
+                  </div>
+                )}
+                {received ? (
+                  <button type="button" className="confirm-payment" onClick={() => onOpen(first)}>Prijať</button>
+                ) : (
+                  <>
+                    <button type="button" className="edit-payment" aria-label={`Upraviť úhradu ${termLabel(first)}`}
+                      onClick={() => onOpen(first)}>
+                      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 16 16.5 3.5a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1zM14 6l4 4" />
+                      </svg>
+                    </button>
+                    <button type="button" className="confirm-payment" aria-label={`Potvrdiť úhradu ${termLabel(first)}`}
+                      onClick={() => onQuickConfirm(first)}>
+                      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 12 4 4L19 6" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
             )}
           </PaymentRow>
         )
@@ -66,7 +92,7 @@ export function PaymentSchedule({ groups, onOpen }: {
 }
 
 export interface PaymentActions {
-  onConfirmTemplate: (item: Occurrence, amount: string, date: string) => void
+  onConfirmTemplate: (item: Occurrence, amount: string, date: string, mode: PaymentMode) => void
   onSkipTemplate: (item: Occurrence) => void
 }
 
@@ -79,11 +105,13 @@ interface PaymentSheetProps extends PaymentActions {
 
 export function PaymentSheet({ item, onConfirmTemplate, onSkipTemplate, onClose, onEdit, onDelete }: PaymentSheetProps) {
   const income = isIncome(item.rule.category)
+  const firstBill = !income && !item.payments.length
+  const [mode, setMode] = useState<PaymentMode>('full')
   const [amount, setAmount] = useState(amountForInput(item.remaining))
   const [date, setDate] = useState(item.date)
   const [error, setError] = useState('')
   const cents = parseAmountToCents(amount)
-  const balance = !income && cents.ok ? item.remaining - cents.value : 0
+  const balance = cents.ok && (mode === 'partial' || item.paid) ? item.remaining - cents.value : 0
 
   const submit = (action: () => void) => {
     try {
@@ -95,7 +123,7 @@ export function PaymentSheet({ item, onConfirmTemplate, onSkipTemplate, onClose,
   }
 
   return (
-    <Sheet title={item.rule.note || categoryFor(item.rule.category).label} onClose={onClose}>
+    <Sheet title={paymentName(item)} onClose={onClose}>
       <p className="template-hint">Termín {dateLabel(item.date)} · Plán {formatCurrency(item.rule.amountCents)}</p>
       {item.payments.map((record) => (
         <div className="payment-history" key={record.id}>
@@ -109,10 +137,20 @@ export function PaymentSheet({ item, onConfirmTemplate, onSkipTemplate, onClose,
         </div>
       ))}
       {item.remaining > 0 && (
-        <form className="expense-form" noValidate onSubmit={(event) => {
+        <form className="expense-form" noValidate onChange={() => setError('')} onSubmit={(event) => {
           event.preventDefault()
-          submit(() => onConfirmTemplate(item, amount, date))
+          submit(() => onConfirmTemplate(item, amount, date, mode))
         }}>
+          {firstBill && (
+            <div className="segments" role="group" aria-label="Spôsob úhrady">
+              {(['full', 'partial'] as const).map((value) => (
+                <button type="button" key={value} aria-pressed={mode === value}
+                  onClick={() => { setMode(value); setError('') }}>
+                  {value === 'full' ? 'Celá faktúra' : 'Čiastočná úhrada'}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="payment-fields">
             <label className="field">
               <span>{income ? 'Prijatá suma (€)' : 'Úhrada (€)'}</span>
@@ -131,11 +169,14 @@ export function PaymentSheet({ item, onConfirmTemplate, onSkipTemplate, onClose,
         </form>
       )}
       {(item.remaining > 0 || item.skipped) && (
-        <button type="button" className="button secondary skip-payment" onClick={() => submit(() => onSkipTemplate(item))}>
-          {item.skipped ? 'Obnoviť termín' : item.payments.length ? 'Preskočiť doplatok' : 'Preskočiť termín'}
-        </button>
+        <div className="form-actions payment-options">
+          <button type="button" className="button secondary" onClick={onClose}>Zrušiť</button>
+          <button type="button" className="button secondary" onClick={() => submit(() => onSkipTemplate(item))}>
+            {item.skipped ? 'Obnoviť termín' : item.payments.length ? 'Preskočiť doplatok' : 'Preskočiť termín'}
+          </button>
+        </div>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className="form-error" role="alert" ref={(node) => node?.scrollIntoView?.({ block: 'nearest' })}>{error}</p>}
     </Sheet>
   )
 }
