@@ -1,0 +1,132 @@
+# QuickSpend · Čas, potvrdenie platieb a mesačné kategórie
+
+**Stav k 26. 12. 2026** — Plán je pripravený. Dokončené implementačné kroky **0 zo 4**. Prípravný commit obsahuje iba plán. Implementácia sa začne na ďalší pokyn používateľa.
+
+| Údaj pre pokračovanie | Aktuálny stav |
+| --- | --- |
+| Repozitár | QuickSpend, lokálne `/home/zrebec/Projects/quickspend` |
+| Pracovná vetva | `feat/platby-a-mesacne-kategorie`, vytvorená z `main` na `1c98015` s dokončeným variantom 3 |
+| Posledný dokončený bod | Príprava plánu a kontrola východiska |
+| Rozpracované zmeny aplikácie | Žiadne |
+| Ďalšia konkrétna úloha | Po zadaní implementácie začni krokom 1. V `src/entry.css` nájdi `.entry-details .date-time-row time` a v `ExpenseForm.tsx` over štruktúru oboch polí. |
+| Hlavná kontrola | Astra kontroluje výsledky, vedie tento súbor a vytvára commity. Merge do `main` robí používateľ. |
+
+## Pokračovanie po `/clear` alebo v novej session
+
+Nasledujúci pokyn stačí vložiť do nového chatu v tomto repozitári, keď má začať alebo pokračovať implementácia. Vetva je lokálna. Na obnovenie nedokončeného kroku potrebuje nová session aj pracovný adresár s necommitnutými zmenami.
+
+```text
+/goal Pokračuj v implementácii QuickSpend na vetve feat/platby-a-mesacne-kategorie. Prečítaj AGENTS.md a docs/plan-platby-a-mesacne-kategorie.md. Ako Astra over stav podľa Gitu, obnov prácu od prvého nedokončeného kroku a rozdeľ úlohy medzi subagentov Terra a Luna podľa plánu. Priebežne zapisuj stav do plánu. Každý krok over a vytvor preň jeden samostatný lokálny commit vrátane testov a aktualizácie plánu. Bez pushu. Merge do main nechaj na mňa.
+```
+
+### Ako obnoviť stav
+
+1. V koreni repozitára skontroluj pracovný strom, pripravené zmeny aj nové súbory. Ak je otvorená iná vetva, plán možno prečítať aj cez `git show feat/platby-a-mesacne-kategorie:docs/plan-platby-a-mesacne-kategorie.md`.
+
+   ```bash
+   git status --short --branch --untracked-files=all
+   git branch -avv
+   git diff
+   git diff --cached
+   git log --oneline --reverse 1c98015..feat/platby-a-mesacne-kategorie
+   ```
+
+2. Pracuj na existujúcej vetve `feat/platby-a-mesacne-kategorie`. Pri čistom strome ju podľa potreby otvor cez `git switch feat/platby-a-mesacne-kategorie`. Ak vetvu používa iný pracovný adresár, nájdi ho cez `git worktree list`. Zachovaj rozpracované aj používateľské zmeny. Vetvu nezakladaj znova a nepoužívaj reset ani čistenie pracovného stromu.
+3. V cieľovom pracovnom adresári prečítaj `AGENTS.md`, aktuálny plán z disku vrátane denníka a súbory uvedené pri najbližšom kroku. Zopakuj kontrolu stavu z bodu 1. Otvor aj nové súbory označené `??`, lebo ich obsah v diffe ešte nevidno. Porovnaj zaškrtávacie políčka s obsahom commitov a aktuálnym diffom. Ak bol krok prerušený po zápise do plánu a pred commitom, skontroluj rozpracované súbory, zopakuj príslušné overenie a dokonči ten istý krok. Už existujúci commit neduplikuj.
+4. Pokračuj prvým krokom bez overeného commitu. Obnov roly subagentov podľa tabuľky aj v novej session. Odovzdaj im číslo kroku, súbory, kritériá a stav z denníka. Nie je potrebný prístup k pôvodnému chatu ani k pôvodným procesom agentov.
+5. Ak sú hotové všetky štyri kroky, porovnaj výsledok s akceptačnými kritériami, skontroluj čistotu stromu a odovzdaj používateľovi zoznam commitov a prípadné neoverené body.
+
+## Rozdelenie práce a commitov
+
+**Astra** riadi poradie, kontroluje diff aj testy a ako jediná zapisuje do plánu a vytvára commity. **Terra** rieši logiku platieb, súčty a prepojenie obrazoviek. **Luna** rieši menšie zmeny rozloženia, testy a mobilné kontroly. V jednom čase má každý otvorený súbor jediného autora. Ak subagenti nie sú dostupní, Astra prevezme ich úlohy a zapíše to do denníka.
+
+| Krok | Implementácia | Nezávislé overenie | Predmet samostatného commitu |
+| --- | --- | --- | --- |
+| Príprava | Astra, podklady od Terry a Luny | Astra | `docs: plan payment actions and monthly category totals` |
+| 1 | Luna | Astra | `fix: right-align the entry time` |
+| 2 | Luna | Astra | `style: separate entry date and time with a vertical divider` |
+| 3 | Terra | Luna pripraví testy, Astra skontroluje účtovanie | `feat: separate payment editing from quick confirmation` |
+| 4 | Terra | Luna pripraví testy, Astra porovná súčty a navigáciu | `feat: add monthly spending totals by category` |
+
+Príprava obsahuje iba tento dokument. Každý zo štyroch ďalších commitov obsahuje presne jeden krok vrátane jeho testov, dotknutej dokumentácie a záznamu o overení. Kroky 1 a 2 zostávajú samostatné, aj keď menia rovnaký súbor.
+
+## Kontrolné body
+
+### 1. Zarovnanie času
+
+- [ ] **Čas je zarovnaný doprava v novom výdavku aj príjme.**
+
+V `src/components/ExpenseForm.tsx` a `src/entry.css` odlíš časové pole v `.entry-details .date-time-row`. Ikonu hodín aj hodnotu času zarovnaj spolu k pravému vnútornému okraju. Dátum s kalendárom ostáva vľavo. Obidve polia používajú prvok `time`, preto selektor obmedz na časové pole. Oddeľovač patrí až do kroku 2.
+
+**Overenie.** Pri hodnotách `31. 12. 2026` a `23:59` skontroluj v prehliadači polohu aj čitateľnosť. Otvor natívne výbery, zmeň hodnoty, presuň fokus a ulož záznam. V `src/test/ExpenseForm.test.tsx` over hodnoty a názvy polí Dátum a Čas. Pri editácii a plánovaní zachovaj pôvodné ovládanie.
+
+### 2. Zvislá čiara medzi dátumom a časom
+
+- [ ] **Ľavý okraj časového poľa oddeľuje dátum od času.**
+
+V `src/entry.css` použi na časovom poli jemnú zvislú čiaru, napríklad `border-inline-start: 1px solid var(--line)`. Zachovaj odstup od obsahu, pravé zarovnanie z kroku 1 a viditeľný fokus. Použi farbu aktuálnej témy. V dialógoch s poľami pod sebou sa zvislá čiara nezobrazí.
+
+**Overenie.** Skontroluj obe témy aj krátku výšku s klávesnicou. Čiara musí byť viditeľná medzi poľami bez prekrytia textu či ikon. Obe polia sa dajú samostatne otvoriť a majú dotykovú plochu aspoň 44 × 44 px. Rozloženie over vizuálne v produkčnom zostavení.
+
+### 3. Úprava a rýchle potvrdenie platby v Prehľade
+
+- [ ] **Čakajúci výdavok má dve nezávislé ikonové tlačidlá, ceruzku a fajku.**
+
+V časti **Čakajú na potvrdenie** nahraď súčasné tlačidlo **Potvrdiť** dvoma samostatnými tlačidlami. Každé má vlastnú akciu, `type="button"`, cieľ aspoň 44 × 44 px a slovenský prístupný názov s názvom platby a termínom. Ikony skry pred čítačkou cez `aria-hidden`.
+
+| Akcia | Čo sa stane | Kedy vznikne záznam |
+| --- | --- | --- |
+| Ceruzka · Upraviť úhradu | Otvorí detail s predvyplnenou sumou a dátumom. Používateľ môže upraviť tento termín. Zrušenie, Escape a zatvorenie ponechajú údaje bez zmeny. | Až po stlačení **Potvrdiť úhradu** v detaile. |
+| Fajka · Potvrdiť úhradu | Jedným ťuknutím zaúčtuje zobrazenú sumu konkrétneho termínu s dátumom splatnosti. | Ihneď, presne raz, bez otvárania dialógu. |
+
+**Návrh pre premenlivé faktúry.** Pri prvej úhrade cez ceruzku predvoľ **Celá faktúra**. Aj nižšia konečná suma uzavrie daný termín. Pre skutočnú splátku ponúkni výslovnú voľbu **Čiastočná úhrada** so zobrazením zostatku. Zachovaj existujúci detail cez koliesko dňa, doplatky, preskočenie, obnovenie a vrátenie potvrdenia. Príjmy si zachovajú **Prijať**. Budúce termíny a šablóna zostanú nezmenené.
+
+**Technické súvislosti.** Začni v `src/components/PaymentSchedule.tsx` pri `PaymentSchedule` a `PaymentSheet`. Skontroluj `PaymentRow.tsx`, `OverviewScreen.tsx`, `src/App.tsx`, `src/templates.ts` a `src/planValidation.ts`. Obe akcie majú používať rovnakú validáciu a cestu uloženia. Pri prvej celej faktúre ulož skutočné centy do `amountCents` aj `plannedCents` daného termínu. Pri čiastočnej úhrade zachovaj pôvodnú cenu a pri doplatkoch rovnaké `plannedCents` pre všetky platby s rovnakým `templateId` a `dueDate`. Zachovaj poznámku, kategóriu, pôvodný termín a skutočný dátum úhrady v `date`.
+
+Ak riadok združuje viac termínov, pri akciách zobraz deň a sumu cieľového termínu. Prednostne vyber rozplatený, inak prvý otvorený termín. Ostatné dni zostanú dostupné cez kolieska. Fajka uhradí iba zostatok vybraného termínu. Ošetri rýchle dvojité ťuknutie aj pri presune na ďalší termín. Zlyhanie zápisu musí byť viditeľné a zachovať pôvodný stav.
+
+Do tohto commitu zahrň úpravu návodu `docs/sablony-a-prijmy.md`. Ukáž, kedy použiť fajku, kedy ceruzku a ako zadať skutočnú čiastočnú úhradu.
+
+**Overenie v `src/test/App.test.tsx`, `templates.test.ts` a `importExport.test.ts`.** Prispôsob existujúci scenár hypotéky z variantu 3 novým akciám. Over aj opätovné načítanie a export s následným importom.
+
+| Vstup | Očakávaný výsledok |
+| --- | --- |
+| Hypotéka 600,00 € alebo životné poistenie s pevnou sumou, fajka | Jedna úhrada vo výške termínu. Pri hypotéke 60 000 centov. Ďalší mesiac zostáva nezmenený. |
+| Telefón a internet 55,00 €, ceruzka, konečná cena 54,87 € alebo 55,16 € | Po potvrdení vznikne jedna úhrada za 5 487 alebo 5 516 centov. Zostatok je nula a ďalší mesiac sa ponúkne 55,00 €. |
+| Zrušená úprava, nulová suma, neplatný dátum alebo chyba úložiska | Bez vytvorenia úhrady a bez zmeny šablóny. |
+| Čiastočná úhrada 35 € zo 40 € v decembri | Ostane 5 €. Pri úhrade zvyšku v januári sa do januárových výdavkov započíta 5 €. |
+| Viac týždenných termínov, dvojité ťuknutie, preskočený alebo uzavretý deň | Žiadna duplicitná ani hromadná úhrada. Preskočený deň možno obnoviť. |
+
+### 4. Piata karta Kategórie
+
+- [ ] **Karta Kategórie zobrazí všetky výdavkové kategórie a sumy za vybraný mesiac.**
+
+Navrhované poradie spodnej navigácie je **+ · Prehľad · Kategórie · Šablóny · Dáta**. Nová karta výslovne rozširuje doterajšie štyri karty. Po otvorení aplikácie zostáva predvolený nový výdavok. Tlačidlo **+**, prepínač témy a bezpečné zóny zostávajú dostupné. Kategórie slúžia na prezeranie mesačných súm bez filtrovania Prehľadu.
+
+- V `src/App.tsx` doplň kartu a v `src/styles.css` päť miest v jednom riadku. Vytvor `src/components/CategoriesScreen.tsx`. Zdieľaj prepínanie mesiacov z `MonthHeader.tsx`, vrátane šípok a vodorovného gesta. Začni aktuálnym lokálnym mesiacom a podpor prechod cez hranicu roka.
+- Zobraz **Spolu za mesiac** a všetkých 10 položiek v poradí `CATEGORIES` z `src/domain.ts`. Každý riadok má emoji, slovenský názov a sumu vpravo. Zachovaj aj kategórie s `0,00 €` a prázdny mesiac.
+- V `src/overview.ts` priprav čistý výpočet v celých centoch. Zdieľaj pravidlá s `monthOverview`. Rozhoduje `record.date` a skutočná suma `amountCents`. Každý zaúčtovaný výdavok vrátane doplatku sa započíta raz. Príjmy, samotné šablóny a neuhradené alebo preskočené termíny nič nepridávajú. Výsledok odvoď z aktuálnych záznamov bez ďalšieho kľúča úložiska.
+- V tomto commite aktualizuj údaj o počte kariet v `README.md` a `AGENTS.md`. V návode vysvetli prepínanie mesiacov a započítanie doplatkov.
+
+**Overenie.** V nových testoch súčtov a obrazovky, v `src/test/App.test.tsx` a podľa vzoru `OverviewScreen.test.tsx` over nasledujúce prípady.
+
+| Príklad | Očakávaný výsledok |
+| --- | --- |
+| Dva rovnaké výdavky Auto po 10 € s rôznymi UUID, Domácnosť 3,45 €, výplata 1 800 € | Auto 20,00 €, Domácnosť 3,45 €, ďalších osem kategórií 0,00 €. Spolu 23,45 €. |
+| Doplatok decembrového termínu zaplatený v januári | Suma doplatku patrí do januára podľa dátumu úhrady. |
+| Zmena kategórie, oprava sumy, vymazanie, vrátenie platby alebo import | Súčet riadkov za rovnaký mesiac sa vždy rovná `monthOverview(...).spent` v centoch. |
+| Prázdny mesiac, december ↔ január, šípky, gesto a zvislé posúvanie | Vždy desať riadkov. Zvislé posúvanie nemení mesiac. Na šírke 320 px sú všetky karty a sumy čitateľné a ovládateľné. |
+
+## Ako overiť a uzavrieť každý krok
+
+1. Po začatí kroku, po významnej zmene a po overení aktualizuj stav hore a denník dole. Pri prerušení zapíš presné súbory, rozpracovanú časť, posledný príkaz s výsledkom, prípadnú prekážku a ďalšiu konkrétnu akciu. Nedokončený krok nechaj nezaškrtnutý a zachovaj jeho diff.
+2. Spusti cielené testy a pred commitom `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` a `git diff --check`. Ak chýbajú závislosti, použi `npm ci`. Projekt používa npm a Node.js 22.13 alebo novší. Pri páde procesu Vitestu zaznamenaj chybu a zopakuj sadu cez `npm test -- --maxWorkers=1`.
+3. Zostavenie z `dist` otvor napríklad cez `npm exec vite preview -- --host 127.0.0.1 --port 4173` na `http://127.0.0.1:4173/quickspend/`. Over dotknuté obrazovky v oboch témach pri 320 × 568, 390 × 844 a 390 × 456 px. Skontroluj aktívne pole, disketu, navigáciu, klávesnicu, bezpečné zóny a oznam aktualizácie. Pri záverečnej kontrole over aj offline obnovenie. Odlišuj simuláciu od skúšok nainštalovaných PWA na iOS a Androide, ak sú zariadenia dostupné.
+4. Astra skontroluje zmeny i nové súbory, zaškrtne overený krok a do denníka zapíše výsledok a nasledujúcu úlohu. Priprav iba súbory daného kroku vrátane plánu. Skontroluj `git diff --cached` a `git diff --cached --check`. Vytvor jeden lokálny commit s predmetom z tabuľky. Potom over `git status --short --branch` a `git log -1 --oneline`. Hash posledného commitu vždy zistíš z Gitu.
+5. Zachovaj existujúci formát `QuickSpendExportV1`, atomický import, ochranu nečitateľných dát, lokálne úložisko, slovenčinu, EUR, verziu `0.0.1`, denné skratky, disketu a fungovanie bez URL routovania. Súbor `zadanie.md` nechaj bez zmien. Bez pushu, nasadenia a zlúčenia do `main`.
+
+## Denník pokračovania
+
+| Dátum a krok | Súbory a vykonaná práca | Overenie a prípadná prekážka | Ďalšia konkrétna úloha |
+| --- | --- | --- | --- |
+| 26. 12. 2026 · Príprava | Astra založila vetvu z `main` na `1c98015`. Terra preverila spracovanie platieb, Luna testovacie scenáre a obnovu po `/clear`. Jediná zmena je tento plán. | Lint, kontrola typov a build prešli. V sandboxe paralelný Vitest opakovane zlyhal pri rôznych súboroch. V sandboxe s jedným procesom aj mimo sandboxu cez bežné `npm test` na Node.js 22.16 prešlo 87 testov v 12 súboroch. Build už hlási upozornenie `inlineDynamicImports`. | Po zadaní implementácie otvoriť krok 1 a skontrolovať časové pole v novom zázname. |
