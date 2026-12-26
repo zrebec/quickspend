@@ -8,6 +8,7 @@ import { TemplatesScreen } from './components/TemplatesScreen'
 import { TransferScreen } from './components/TransferScreen'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { useInstallPrompt } from './useInstallPrompt'
+import { useVisualViewport } from './useVisualViewport'
 import { applyTheme, loadTheme, saveTheme, type Theme } from './theme'
 import { requestPersistentStorage } from './storagePersistence'
 
@@ -26,7 +27,7 @@ const initialData = (): { data: ExpenseData; error: string; raw: string | null }
 }
 
 const tabs: Array<{ id: Screen; label: string; path: string }> = [
-  { id: 'new', label: 'Nový', path: 'M12 4v16M4 12h16' },
+  { id: 'new', label: 'Nový výdavok', path: 'M12 4v16M4 12h16' },
   { id: 'overview', label: 'Prehľad', path: 'M5 20V10m7 10V4m7 16v-7' },
   { id: 'templates', label: 'Šablóny', path: 'M7 3v4m10-4v4M3 10h18M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 15h.1m3.9 0h.1m3.9 0h.1' },
   { id: 'transfer', label: 'Dáta', path: 'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4' },
@@ -42,6 +43,7 @@ export default function App() {
   const [toast, setToast] = useState('')
   const [theme, setTheme] = useState<Theme>(loadTheme)
   const installPrompt = useInstallPrompt()
+  const shellRef = useVisualViewport()
 
   useLayoutEffect(() => {
     applyTheme(theme)
@@ -87,29 +89,43 @@ export default function App() {
     setToast(record.dueDate ? 'Potvrdenie bolo vrátené.' : 'Záznam bol zmazaný.')
   }
 
+  const openScreen = (next: Screen) => {
+    if (next === 'new' && screen === 'new') {
+      const amount = shellRef.current?.querySelector<HTMLInputElement>('input[name="amount"]')
+      amount?.focus({ preventScroll: true })
+      amount?.scrollIntoView?.({ block: 'nearest' })
+    }
+    setScreen(next)
+    setToast('')
+  }
+
+  const themeToggle = (
+    <button
+      className="theme-toggle"
+      type="button"
+      aria-label={theme === 'light' ? 'Zapnúť tmavú tému' : 'Zapnúť svetlú tému'}
+      title={theme === 'light' ? 'Tmavá téma' : 'Svetlá téma'}
+      onClick={() => setTheme((current) => {
+        const next = current === 'light' ? 'dark' : 'light'
+        saveTheme(next)
+        return next
+      })}
+    >
+      <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
+    </button>
+  )
+
   return (
-    <div className="app-shell">
-      <button
-        className="theme-toggle"
-        type="button"
-        aria-label={theme === 'light' ? 'Zapnúť tmavú tému' : 'Zapnúť svetlú tému'}
-        title={theme === 'light' ? 'Tmavá téma' : 'Svetlá téma'}
-        onClick={() => setTheme((current) => {
-          const next = current === 'light' ? 'dark' : 'light'
-          saveTheme(next)
-          return next
-        })}
-      >
-        <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
-      </button>
+    <div className="app-shell" ref={shellRef}>
+      {screen !== 'new' && themeToggle}
       {storageError && (
         <div className="data-alert" role="alert">
           <strong>Dáta sú uzamknuté.</strong> {storageError} Záchrannú kópiu nájdeš v časti Dáta.
         </div>
       )}
 
-      <main className="main-content" key={screen}>
-        {screen === 'new' && <NewEntryScreen onSave={add} />}
+      <main className={screen === 'new' ? 'entry-layout' : 'main-content'} key={screen}>
+        {screen === 'new' && <NewEntryScreen onSave={add} themeToggle={themeToggle} />}
         {screen === 'overview' && (
           <OverviewScreen
             records={records}
@@ -164,18 +180,16 @@ export default function App() {
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            className={screen === tab.id ? 'active' : ''}
+            className={tab.id === 'new' ? 'new-entry-button' : undefined}
             type="button"
-            onClick={() => {
-              setScreen(tab.id)
-              setToast('')
-            }}
+            title={tab.id === 'new' ? tab.label : undefined}
+            onClick={() => openScreen(tab.id)}
             aria-current={screen === tab.id ? 'page' : undefined}
           >
             <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true">
               <path d={tab.path} />
             </svg>
-            {tab.label}
+            {tab.id === 'new' ? <span className="visually-hidden">{tab.label}</span> : tab.label}
           </button>
         ))}
       </nav>

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { loadData, STORAGE_KEY } from '../storage'
 
@@ -14,6 +14,7 @@ vi.mock('virtual:pwa-register/react', () => ({
 
 describe('QuickSpend app flow', () => {
   beforeEach(() => localStorage.clear())
+  afterEach(() => vi.unstubAllGlobals())
 
   it('starts on entry, saves locally, and opens the overview', async () => {
     const user = userEvent.setup()
@@ -27,6 +28,68 @@ describe('QuickSpend app flow', () => {
     expect(screen.getByRole('heading', { name: 'Prehľad výdavkov' })).toBeInTheDocument()
     expect(screen.getByText('Desiata')).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').records).toHaveLength(1)
+  })
+
+  it('keeps the save action outside the scroller as the keyboard resizes and pans the viewport', () => {
+    const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0, scale: 1 })
+    vi.stubGlobal('visualViewport', viewport)
+    const { unmount } = render(<App />)
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Uložiť výdavok' })
+    const amount = screen.getByRole<HTMLInputElement>('textbox', { name: 'Suma' })
+    expect(save.form).toBe(amount.form)
+    expect(save).toHaveAttribute('type', 'submit')
+    expect(save.closest('.main-content')).toBeNull()
+    const shell = save.closest('.app-shell')
+    expect(shell).toHaveStyle({ height: '844px', top: '0px' })
+
+    viewport.height = 485
+    viewport.dispatchEvent(new Event('resize'))
+    viewport.offsetTop = 90
+    viewport.dispatchEvent(new Event('scroll'))
+    expect(shell).toHaveStyle({ height: '485px', top: '90px' })
+    expect(amount).toHaveFocus()
+
+    viewport.offsetTop = 0
+    viewport.height = 844
+    viewport.dispatchEvent(new Event('resize'))
+    expect(shell).toHaveStyle({ height: '844px', top: '0px' })
+    unmount()
+    viewport.height = 300
+    viewport.dispatchEvent(new Event('resize'))
+    expect(shell).toHaveStyle({ height: '844px' })
+  })
+
+  it('uses the same save button for income and validates before saving', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Príjem' }))
+    const save = screen.getByRole('button', { name: 'Uložiť príjem' })
+    await user.click(save)
+    expect(screen.getByRole('alert')).toBeVisible()
+    expect(loadData().records).toHaveLength(0)
+    await user.type(screen.getByRole('textbox', { name: 'Suma' }), '15.50')
+    await user.click(save)
+    expect(loadData().records).toMatchObject([{ amountCents: 1550, category: 'salary' }])
+    expect(screen.getByRole('heading', { name: 'Mesačný prehľad' })).toBeVisible()
+  })
+
+  it('opens a new expense from every other tab and refocuses an existing draft without clearing it', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const nav = within(screen.getByRole('navigation'))
+    const clickTab = (name: string) => user.click(nav.getByRole('button', { name }))
+    for (const tab of ['Prehľad', 'Šablóny', 'Dáta']) {
+      await clickTab(tab)
+      expect(screen.queryByRole('button', { name: 'Uložiť výdavok' })).not.toBeInTheDocument()
+      await clickTab('Nový výdavok')
+      expect(screen.getByRole('textbox', { name: 'Suma' })).toHaveFocus()
+    }
+
+    const amount = screen.getByRole('textbox', { name: 'Suma' })
+    await user.type(amount, '9,80')
+    await clickTab('Nový výdavok')
+    expect(amount).toHaveFocus()
+    expect(amount).toHaveValue('9,80')
   })
 
   it('switches theme and persists the choice', async () => {

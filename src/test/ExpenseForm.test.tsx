@@ -29,21 +29,6 @@ describe('ExpenseForm', () => {
     }), undefined)
   })
 
-  it('can render an always-visible Done action with a checkmark', () => {
-    render(
-      <ExpenseForm
-        submitLabel="Hotovo"
-        floatingSubmit
-        onSubmit={vi.fn()}
-      />,
-    )
-
-    const submit = screen.getByRole('button', { name: 'Uložiť výdavok' })
-    expect(submit).toHaveClass('floating-save')
-    expect(submit).toHaveTextContent('✓')
-    expect(submit).toHaveTextContent('Hotovo')
-  })
-
   it('previews Tuesday and Sunday payments from the selected first date before saving', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()

@@ -13,18 +13,19 @@ import { monthly, validDate, weekday } from '../calendar'
 import { makeRule } from '../templates'
 import { Recurrence } from './Recurrence'
 
-interface ExpenseFormProps {
+type ExpenseFormProps = {
   initialDraft?: ExpenseDraft
-  submitLabel: string
   autofocusAmount?: boolean
-  floatingSubmit?: boolean
   onSubmit: (draft: ExpenseDraft, rule?: TemplateRule) => void
   onCancel?: () => void
   allowTemplate?: boolean
   planning?: boolean
   template?: ExpenseTemplate
   onIncomeChange?: (income: boolean) => void
-}
+} & (
+  | { submitLabel: string; formId?: never }
+  | { formId: string; submitLabel?: never }
+)
 
 const freshDraft = (): ExpenseDraft => ({
   amount: '',
@@ -37,7 +38,7 @@ export function ExpenseForm({
   initialDraft,
   submitLabel,
   autofocusAmount = false,
-  floatingSubmit = false,
+  formId,
   onSubmit,
   onCancel,
   allowTemplate = false,
@@ -58,7 +59,9 @@ export function ExpenseForm({
   const templateRef = useRef<HTMLLabelElement>(null)
 
   useEffect(() => {
-    if (autofocusAmount) amountRef.current?.focus({ preventScroll: true })
+    if (!autofocusAmount) return
+    amountRef.current?.focus({ preventScroll: true })
+    amountRef.current?.scrollIntoView?.({ block: 'nearest' })
   }, [autofocusAmount])
 
   useEffect(() => {
@@ -92,7 +95,7 @@ export function ExpenseForm({
   }
 
   return (
-    <form className={planning ? 'expense-form planning-form' : 'expense-form'} onSubmit={submit} noValidate>
+    <form id={formId} className={planning ? 'expense-form planning-form' : 'expense-form'} onSubmit={submit} noValidate>
       {(allowTemplate || (planning && !template)) && (
         <div className="segments" role="group" aria-label="Typ platby">
           {[false, true].map((value) => (
@@ -205,21 +208,18 @@ export function ExpenseForm({
 
       {error && <p ref={errorRef} className="form-error" id="form-error" role="alert">{error}</p>}
 
-      <div className="form-actions">
-        {onCancel && (
-          <button className="button secondary" type="button" onClick={onCancel}>
-            Zrušiť
+      {submitLabel && (
+        <div className="form-actions">
+          {onCancel && (
+            <button className="button secondary" type="button" onClick={onCancel}>
+              Zrušiť
+            </button>
+          )}
+          <button className="button primary save-button" type="submit">
+            {submitLabel}
           </button>
-        )}
-        <button
-          className={`button primary save-button ${floatingSubmit ? 'floating-save' : ''}`}
-          type="submit"
-          aria-label={floatingSubmit ? (income ? 'Uložiť príjem' : 'Uložiť výdavok') : undefined}
-        >
-          {floatingSubmit && <span className="done-check" aria-hidden="true">✓</span>}
-          <span>{submitLabel}</span>
-        </button>
-      </div>
+        </div>
+      )}
     </form>
   )
 }
