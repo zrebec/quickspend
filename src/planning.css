@@ -9,7 +9,8 @@
 .segments {
   padding: 3px;
   border-radius: 15px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--background));
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .segments button,
@@ -27,6 +28,11 @@
   cursor: pointer;
 }
 
+.weekdays {
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
 .weekdays button {
   min-width: 44px;
   border: 1px solid var(--line);
@@ -36,6 +42,7 @@
 .weekdays button[aria-pressed=true] {
   color: var(--on-accent);
   background: var(--accent);
+  font-weight: 850;
 }
 
 @media (max-width: 375px) {
@@ -66,7 +73,7 @@
 .field select {
   font: inherit;
   color: var(--primary);
-  background: var(--background);
+  background: var(--surface);
   width: 100%;
   min-height: 48px;
   border: 1px solid var(--line);

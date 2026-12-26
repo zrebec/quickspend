@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { isIncome, localDateTimeParts, type ExpenseDraft, type ExpenseRecord, type TemplateRule } from './domain'
-import { createExpense, loadData, readRawStorage, saveData, updateExpense, type ExpenseData } from './storage'
+import { createExpense, loadData, loadShortcuts, readRawStorage, saveData, saveShortcuts, updateExpense, type ExpenseData } from './storage'
+import { dailyShortcuts } from './shortcuts'
 import { confirmPayment, createTemplate, toggleSkip, updateTemplate } from './templates'
 import { NewEntryScreen } from './components/NewEntryScreen'
 import { OverviewScreen } from './components/OverviewScreen'
@@ -9,7 +10,7 @@ import { TransferScreen } from './components/TransferScreen'
 import { UpdatePrompt } from './components/UpdatePrompt'
 import { useInstallPrompt } from './useInstallPrompt'
 import { useVisualViewport } from './useVisualViewport'
-import { applyTheme, loadTheme, saveTheme, type Theme } from './theme'
+import { applyTheme, loadThemePreference, saveTheme, subscribeSystemTheme, systemTheme, type ThemePreference } from './theme'
 import { requestPersistentStorage } from './storagePersistence'
 
 type Screen = 'new' | 'overview' | 'templates' | 'transfer'
@@ -37,13 +38,39 @@ export default function App() {
   const [loaded] = useState(initialData)
   const [data, setData] = useState(loaded.data)
   const { records, templates } = data
+  const [shortcuts, setShortcuts] = useState(() =>
+    dailyShortcuts(records, new Date(), loaded.error ? null : loadShortcuts()))
   const [storageError, setStorageError] = useState(loaded.error)
   const [recoveryData, setRecoveryData] = useState(loaded.raw)
   const [screen, setScreen] = useState<Screen>('new')
   const [toast, setToast] = useState('')
-  const [theme, setTheme] = useState<Theme>(loadTheme)
+  const [preference, setPreference] = useState(loadThemePreference)
+  const system = useSyncExternalStore(subscribeSystemTheme, systemTheme)
+  const theme = preference === 'system' ? system : preference
+  const chooseTheme = (next: ThemePreference) => {
+    saveTheme(next)
+    setPreference(next)
+  }
   const installPrompt = useInstallPrompt()
   const shellRef = useVisualViewport()
+
+  useEffect(() => {
+    if (!storageError) saveShortcuts(shortcuts)
+  }, [shortcuts, storageError])
+
+  useEffect(() => {
+    const resume = () => {
+      if (document.hidden || storageError) return
+      const now = new Date()
+      setShortcuts((previous) => dailyShortcuts(records, now, previous))
+    }
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('pageshow', resume)
+    return () => {
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('pageshow', resume)
+    }
+  }, [records, storageError])
 
   useLayoutEffect(() => {
     applyTheme(theme)
@@ -90,6 +117,9 @@ export default function App() {
   }
 
   const openScreen = (next: Screen) => {
+    if (next === 'new' && screen !== 'new' && !storageError) {
+      setShortcuts(dailyShortcuts(records, new Date(), shortcuts))
+    }
     if (next === 'new' && screen === 'new') {
       const amount = shellRef.current?.querySelector<HTMLInputElement>('input[name="amount"]')
       amount?.focus({ preventScroll: true })
@@ -105,11 +135,7 @@ export default function App() {
       type="button"
       aria-label={theme === 'light' ? 'Zapnúť tmavú tému' : 'Zapnúť svetlú tému'}
       title={theme === 'light' ? 'Tmavá téma' : 'Svetlá téma'}
-      onClick={() => setTheme((current) => {
-        const next = current === 'light' ? 'dark' : 'light'
-        saveTheme(next)
-        return next
-      })}
+      onClick={() => chooseTheme(theme === 'light' ? 'dark' : 'light')}
     >
       <span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span>
     </button>
@@ -125,7 +151,10 @@ export default function App() {
       )}
 
       <main className={screen === 'new' ? 'entry-layout' : 'main-content'} key={screen}>
-        {screen === 'new' && <NewEntryScreen onSave={add} themeToggle={themeToggle} />}
+        {screen === 'new' && (
+          <NewEntryScreen onSave={add} themeToggle={themeToggle} shortcuts={shortcuts}
+            onPin={(pinned) => setShortcuts((previous) => ({ ...previous, pinned }))} />
+        )}
         {screen === 'overview' && (
           <OverviewScreen
             records={records}
@@ -167,6 +196,8 @@ export default function App() {
             records={records}
             templates={templates}
             installPrompt={installPrompt}
+            themePreference={preference}
+            onThemeChange={chooseTheme}
             rawRecoveryData={recoveryData}
             onImport={(next, summary) => {
               commit(next)

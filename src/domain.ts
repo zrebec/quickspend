@@ -30,7 +30,7 @@ export const CATEGORIES: readonly CategoryOption[] = [
   { id: 'pets', label: 'Domáci miláčikovia', emoji: '🐾' },
   { id: 'entertainment', label: 'Zábava', emoji: '🎉' },
   { id: 'recurring', label: 'Paušálne náklady', emoji: '📅' },
-  { id: 'ds', label: 'D/s', emoji: '♡' },
+  { id: 'ds', label: 'Fetiš', emoji: '❤️' },
   { id: 'other', label: 'Ostatné', emoji: '📦' },
 ]
 

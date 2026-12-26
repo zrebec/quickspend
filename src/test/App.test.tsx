@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { loadData, STORAGE_KEY } from '../storage'
+import { createExpense, loadData, loadShortcuts, saveExpenses, saveShortcuts, SHORTCUTS_KEY, STORAGE_KEY } from '../storage'
 
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({
@@ -14,7 +14,10 @@ vi.mock('virtual:pwa-register/react', () => ({
 
 describe('QuickSpend app flow', () => {
   beforeEach(() => localStorage.clear())
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
 
   it('starts on entry, saves locally, and opens the overview', async () => {
     const user = userEvent.setup()
@@ -103,6 +106,39 @@ describe('QuickSpend app flow', () => {
     expect(screen.getByRole('button', { name: 'Zapnúť svetlú tému' })).toBeInTheDocument()
   })
 
+  it('reacts to device changes while typing, respects overrides and returns to the system', async () => {
+    const media = Object.assign(new EventTarget(), { matches: false })
+    vi.stubGlobal('matchMedia', () => media)
+    const change = (matches: boolean) => {
+      media.matches = matches
+      act(() => { media.dispatchEvent(new Event('change')) })
+    }
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    const click = (name: string) => user.click(screen.getByRole('button', { name }))
+    await user.keyboard('9{Enter}Káva')
+    change(true)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(screen.getByRole('textbox', { name: /Poznámka/ })).toHaveFocus()
+    await user.keyboard(' a čaj')
+    expect(screen.getByRole('textbox', { name: /Poznámka/ })).toHaveValue('Káva a čaj')
+    expect(screen.getByRole('textbox', { name: 'Suma' })).toHaveValue('9')
+    await click('Zapnúť svetlú tému')
+    change(false)
+    change(true)
+    expect(document.documentElement.dataset.theme).toBe('light')
+    expect(localStorage.getItem('quickspend:theme')).toBe('light')
+    await click('Dáta')
+    await click('Podľa systému')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('quickspend:theme')).toBeNull()
+    change(false)
+    expect(document.documentElement.dataset.theme).toBe('light')
+    unmount()
+    change(true)
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
   it('uses the system theme without saving an explicit choice', () => {
     render(<App />)
     expect(localStorage.getItem('quickspend:theme')).toBeNull()
@@ -131,6 +167,7 @@ describe('QuickSpend app flow', () => {
     await click('Uložiť šablónu')
     expect(loadData().records).toHaveLength(0)
     await click('Prehľad')
+    expect(screen.getByRole('heading', { name: 'Potraviny' })).toBeVisible()
     await click(/Potraviny, .*Čaká/)
     const amount = screen.getByRole('textbox', { name: /Úhrada/ })
     await user.clear(amount)
@@ -178,11 +215,14 @@ describe('QuickSpend app flow', () => {
     expect(loadData().records[0]).toMatchObject({ category: 'salary', amountCents: 176000 })
   })
 
-  it('creates a monthly proposal, confirms it, and keeps history after editing the template', async () => {
+  it('books the December mortgage and only posts its January occurrence after confirmation', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 15, 8, 30))
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('radio', { name: /Domácnosť/ }))
-    await user.type(screen.getByRole('textbox', { name: 'Suma' }), '600')
+    await user.click(screen.getByRole('button', { name: 'Viac' }))
+    await user.click(screen.getByRole('button', { name: 'Paušálne náklady' }))
+    await user.type(screen.getByRole('textbox', { name: 'Suma' }), '600,00')
     await user.type(screen.getByRole('textbox', { name: /Poznámka/ }), 'Hypotéka')
     await user.click(screen.getByRole('checkbox', { name: /Pridať ako šablónu/ }))
     await user.click(screen.getByRole('button', { name: 'Uložiť výdavok' }))
@@ -193,14 +233,27 @@ describe('QuickSpend app flow', () => {
       expect(screen.getByRole('status', { name: 'Zostáva zaplatiť' })).toHaveTextContent(remaining)
     }
 
-    expect(loadData().templates).toHaveLength(1)
+    const mortgage = { category: 'recurring', amountCents: 60000, note: 'Hypotéka', time: '08:30' }
+    expect(loadData().records).toMatchObject([{ ...mortgage, date: '2026-12-15' }])
+    expect(loadData().templates).toMatchObject([{ ...mortgage, firstDate: '2027-01-15', frequency: 'monthly' }])
     expect(screen.queryByRole('button', { name: 'Upraviť šablónu' })).not.toBeInTheDocument()
     totals('600,00 €', '0,00 €')
     await user.click(screen.getByRole('button', { name: 'Nasledujúci mesiac' }))
     totals('0,00 €', '600,00 €')
     expect(screen.getByRole('heading', { name: 'Čakajú na potvrdenie' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Potvrdiť' }))
-    await user.click(screen.getByRole('button', { name: /Potvrdiť úhradu/ }))
+    const pending = within(screen.getByRole('region', { name: 'Čakajú na potvrdenie' }))
+    expect(pending.getByRole('heading', { name: 'Hypotéka' })).toBeVisible()
+    expect(pending.getByText(/Paušálne náklady/)).toBeVisible()
+    await show('Potvrdiť')
+    const detail = within(screen.getByRole('dialog', { name: 'Hypotéka' }))
+    expect(detail.getByRole('textbox', { name: /Úhrada/ })).toHaveValue('600,00')
+    expect(detail.getByLabelText('Dátum úhrady')).toHaveValue('2027-01-15')
+    expect(loadData().records).toHaveLength(1)
+    await user.click(detail.getByRole('button', { name: /Potvrdiť úhradu/ }))
+    const january = loadData().records.filter(({ date }) => date.startsWith('2027-01'))
+    expect(january).toMatchObject([{
+      ...mortgage, date: '2027-01-15', dueDate: '2027-01-15', templateId: loadData().templates[0].id,
+    }])
     totals('600,00 €', '0,00 €')
     expect(screen.queryByRole('heading', { name: 'Čakajú na potvrdenie' })).not.toBeInTheDocument()
 
@@ -230,5 +283,133 @@ describe('QuickSpend app flow', () => {
     expect(loadData().templates[0].stoppedOn).toBeDefined()
     expect(screen.getByText('Zatiaľ bez šablón')).toBeInTheDocument()
     confirmation.mockRestore()
+  })
+
+  it('pins, manages and unpins without changing the draft, and edits a non-shortcut category', async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<App />)
+    const button = (name: string) => screen.getByRole('button', { name })
+    const click = (name: string) => user.click(button(name))
+    const choose = (name: string) => user.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
+    const more = async (count: number) => {
+      await click('Viac')
+      expect(within(screen.getByRole('dialog')).getAllByRole('button').filter((el) => el.hasAttribute('aria-pressed')))
+        .toHaveLength(count)
+    }
+    await user.keyboard('19{Enter}Benzín')
+    await more(8)
+    await choose('Zavrieť')
+    await click('Pripnúť')
+    await choose('Stravovanie')
+    expect(button('Stravovanie')).toHaveFocus()
+    expect(button('Stravovanie')).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Auto')).toHaveAttribute('aria-pressed', 'false')
+    await click('Potraviny')
+    await click('Stravovanie')
+    await more(7)
+    await choose('Zdravie')
+    await more(7)
+    await choose('Spravovať pripnutie')
+    await choose('Paušálne náklady')
+    expect(button('Viac')).toHaveFocus()
+    expect(button('Viac')).toHaveAttribute('aria-pressed', 'true')
+    expect(loadShortcuts()?.pinned).toBe('recurring')
+    await more(7)
+    await choose('Spravovať pripnutie')
+    await choose('Odopnúť')
+    expect(button('Pripnúť')).toBeVisible()
+    expect(loadShortcuts()?.pinned).toBeNull()
+    await click('Uložiť výdavok')
+    expect(loadData().records[0]).toMatchObject({ amountCents: 1900, note: 'Benzín', category: 'health' })
+    await click('Upraviť')
+    expect(screen.getByRole('radio', { name: 'Zdravie' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Fetiš' }))
+    await click('Uložiť zmeny')
+    expect(loadData().records[0].category).toBe('ds')
+    await click('Nový výdavok')
+    await click('Pripnúť')
+    await choose('Auto')
+    unmount()
+    render(<App />)
+    expect(button('Auto')).toHaveAttribute('aria-pressed', 'false')
+    expect(button('Potraviny')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('defers two new car expenses until the first opening of the next local day', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 31, 16, 30))
+    const button = (name: string) => screen.getByRole('button', { name })
+    const first = render(<App />)
+    for (let i = 0; i < 2; i++) {
+      expect(button('Stravovanie')).toBeVisible()
+      fireEvent.click(button('Viac'))
+      fireEvent.click(button('Auto'))
+      fireEvent.change(screen.getByRole('textbox', { name: 'Suma' }), { target: { value: '2' } })
+      fireEvent.click(button('Uložiť výdavok'))
+      fireEvent.click(button('Nový výdavok'))
+    }
+    expect(loadData().records).toHaveLength(2)
+    first.unmount()
+    const restart = render(<App />)
+    expect(button('Stravovanie')).toBeVisible()
+    restart.unmount()
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 1))
+    render(<App />)
+    expect(button('Auto')).toHaveAttribute('aria-pressed', 'false')
+    expect(button('Potraviny')).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button('Pripnúť'))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Auto' }))
+    const row = within(screen.getByRole('group', { name: 'Kategória' }))
+    expect(row.getAllByRole('button')).toEqual([
+      button('Potraviny'), button('Stravovanie'), button('Auto'), button('Viac'),
+    ])
+    expect(button('Auto')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('keeps the in-progress layout over midnight, then uses the new ranking on the next entry', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 58))
+    const car = createExpense({ date: '2026-12-31', time: '10:00', category: 'car', amount: '2', note: '' })
+    saveExpenses([car, { ...car, id: crypto.randomUUID() }])
+    saveShortcuts({ date: '2026-12-31', ranked: ['dining', 'car'], pinned: null })
+    render(<App />)
+    const button = (name: string) => screen.getByRole('button', { name })
+    const amount = screen.getByRole('textbox', { name: 'Suma' })
+    const note = screen.getByRole('textbox', { name: /Poznámka/ })
+    fireEvent.change(amount, { target: { value: '8' } })
+    fireEvent.change(note, { target: { value: 'Večera' } })
+    fireEvent.click(button('Stravovanie'))
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 1))
+    fireEvent(document, new Event('visibilitychange'))
+    expect(loadShortcuts()).toMatchObject({ date: '2027-01-01', ranked: ['car', 'dining'] })
+    fireEvent.click(button('Nový výdavok'))
+    expect(amount).toHaveFocus()
+    expect(amount).toHaveValue('8')
+    expect(note).toHaveValue('Večera')
+    expect(button('Stravovanie')).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button('Uložiť výdavok'))
+    fireEvent.click(button('Nový výdavok'))
+    expect(button('Auto')).toBeVisible()
+    expect(button('Potraviny')).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button('Prehľad'))
+    vi.setSystemTime(new Date(2027, 3, 5))
+    fireEvent.click(button('Nový výdavok'))
+    expect(button('Stravovanie')).toBeVisible()
+    expect(loadShortcuts()?.date).toBe('2027-04-05')
+  })
+
+  it('keeps pins in memory if preferences are damaged and skips ranking unreadable finances', () => {
+    localStorage.setItem(SHORTCUTS_KEY, '{bad')
+    const { unmount } = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Pripnúť' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Auto' }))
+    expect(screen.getByRole('button', { name: 'Auto' })).toHaveAttribute('aria-pressed', 'true')
+    expect(localStorage.getItem(SHORTCUTS_KEY)).toBe('{bad')
+    unmount()
+    localStorage.removeItem(SHORTCUTS_KEY)
+    localStorage.setItem(STORAGE_KEY, '{broken')
+    render(<App />)
+    expect(localStorage.getItem(SHORTCUTS_KEY)).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('{broken')
   })
 })

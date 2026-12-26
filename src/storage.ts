@@ -9,6 +9,7 @@ import {
   type ExpenseTemplate,
   validateDraft,
 } from './domain'
+import { isShortcuts, type Shortcuts } from './shortcuts'
 import { parseStoredTemplate, paymentLink, resolveLinks } from './planValidation'
 
 export const STORAGE_KEY = 'quickspend:data:v1'
@@ -133,6 +134,39 @@ export function updateExpense(
   }
 }
 
-export function readRawStorage(storage: Storage = localStorage): string | null {
-  return storage.getItem(STORAGE_KEY)
+export function readRawStorage(storage?: Storage): string | null {
+  try {
+    return (storage ?? localStorage).getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export const SHORTCUTS_KEY = 'quickspend:shortcuts:v1'
+
+function readShortcuts(storage: Storage): Shortcuts | null {
+  const raw = storage.getItem(SHORTCUTS_KEY)
+  if (raw === null) return null
+  const value: unknown = JSON.parse(raw)
+  if (!isShortcuts(value)) throw new Error('Neplatné nastavenie skratiek.')
+  return value
+}
+
+export function loadShortcuts(storage?: Storage): Shortcuts | null {
+  try {
+    return readShortcuts(storage ?? localStorage)
+  } catch {
+    return null
+  }
+}
+
+export function saveShortcuts({ date, ranked, pinned }: Shortcuts, storage?: Storage): void {
+  try {
+    const target = storage ?? localStorage
+    // Recheck before writing, including when a preference changed after startup.
+    readShortcuts(target)
+    target.setItem(SHORTCUTS_KEY, JSON.stringify({ date, ranked, pinned }))
+  } catch {
+    // Leave unreadable preferences intact and keep the current shortcuts in memory.
+  }
 }

@@ -9,7 +9,9 @@
 | Dostal si odmenu | **Nový → Príjem** | Celá prijatá suma. |
 | Čakáš pravidelnú výplatu | **Šablóny → Nová šablóna → Príjem** | Vo výhľade sa zobrazí očakávaná suma. |
 
-Ak v decembri 2026 uložíš hypotéku za 600 € a zaškrtneš **Pridať ako šablónu**, v decembri bude jeden zaplatený výdavok. Od januára 2027 sa každý mesiac objaví nový termín na potvrdenie. Samotné otvorenie ďalšieho mesiaca nevytvára žiadne záznamy o úhrade.
+Napríklad 15. decembra 2026 zadáš **600,00 €**, cez **Viac** vyberieš **📅 Paušálne náklady** a do poznámky napíšeš **Hypotéka**. Zapni **Pridať ako šablónu**, nechaj mesačné opakovanie a ulož výdavok disketou.
+
+V decembri bude jeden zaplatený výdavok. V januári nájdeš v časti **Čakajú na potvrdenie** termín s názvom **Hypotéka**. Pri prázdnej poznámke sa použije názov kategórie. Tlačidlo **Potvrdiť** otvorí detail s predvyplnenou sumou 600,00 € a termínom 15. januára 2027. Až po stlačení **Potvrdiť úhradu** pribudne januárový výdavok s pôvodnou poznámkou.
 
 ## Opakovanie
 
