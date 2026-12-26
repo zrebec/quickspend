@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { ExpenseRecord, ExpenseTemplate } from '../domain'
 import type { ExpenseData } from '../storage'
+import type { ThemePreference } from '../theme'
 import { InstallCard } from './InstallCard'
 import type { InstallEvent } from '../useInstallPrompt'
 import { createExport, mergeImport } from '../importExport'
@@ -16,6 +17,8 @@ interface TransferScreenProps {
   installPrompt?: { installed: boolean; installEvent: InstallEvent | null; clearInstallEvent: () => void }
   onImport: (data: ExpenseData, summary: string) => void
   rawRecoveryData?: string | null
+  themePreference?: ThemePreference
+  onThemeChange?: (theme: ThemePreference) => void
 }
 
 const downloadText = (content: string, filename: string, type = 'application/json') => {
@@ -30,11 +33,19 @@ const downloadText = (content: string, filename: string, type = 'application/jso
   URL.revokeObjectURL(url)
 }
 
+const themeOptions = [
+  { id: 'system', label: 'Podľa systému' },
+  { id: 'light', label: 'Svetlá' },
+  { id: 'dark', label: 'Tmavá' },
+] as const
+
 const fileDate = (): string => new Date().toISOString().slice(0, 10)
 
 type PersistenceViewStatus = StoragePersistenceStatus | 'checking' | 'requesting'
 
-export function TransferScreen({ records, templates = [], installPrompt, onImport, rawRecoveryData }: TransferScreenProps) {
+export function TransferScreen({
+  records, templates = [], installPrompt, onImport, rawRecoveryData, themePreference, onThemeChange,
+}: TransferScreenProps) {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [persistenceStatus, setPersistenceStatus] = useState<PersistenceViewStatus>('checking')
   const [persistenceRequested, setPersistenceRequested] = useState(false)
@@ -161,6 +172,24 @@ export function TransferScreen({ records, templates = [], installPrompt, onImpor
           </button>
         )}
       </article>
+
+      {onThemeChange && (
+        <article className="transfer-card">
+          <span className="card-icon" aria-hidden="true">◐</span>
+          <div>
+            <h2>Farebná téma</h2>
+            <p>Voľba podľa systému sleduje nastavenie zariadenia.</p>
+          </div>
+          <div className="segments" role="group" aria-label="Farebná téma">
+            {themeOptions.map(({ id, label }) => (
+              <button type="button" key={id} aria-pressed={themePreference === id}
+                onClick={() => onThemeChange(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </article>
+      )}
 
       <InstallCard {...installPrompt} />
 

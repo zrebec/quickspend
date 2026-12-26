@@ -13,7 +13,7 @@ export function PaymentRow({ item, detail, children }: PaymentRowProps) {
     <li className="payment-row">
       <span className="payment-icon" aria-hidden="true">{category.emoji}</span>
       <div className="payment-title">
-        <strong>{item.note || category.label}</strong>
+        <h3>{item.note || category.label}</h3>
         <strong className={isIncome(item.category) ? 'payment-amount income' : 'payment-amount'}>
           {isIncome(item.category) && '+'}{formatCurrency(item.amountCents)}
         </strong>

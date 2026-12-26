@@ -1,29 +1,39 @@
 /* QuickSpend visual theme */
 :root {
   --black: #000000;
-  --white: #ffffff;
-  --accent: #0066aa;
-
-  --background: var(--white);
-  --primary: var(--black);
-  --on-accent: var(--white);
-  --muted: color-mix(in srgb, var(--primary) 68%, transparent);
-  --line: color-mix(in srgb, var(--accent) 48%, transparent);
-  --link: var(--accent);
-  --danger: #b4243c;
+  --background: #f4f9ff;
+  --surface: #ffffff;
+  --primary: #18263e;
+  --muted: #52617a;
+  --line: #cddbec;
+  --amount-bg: #cde7ff;
+  --amount-ink: #a41a60;
+  --accent: #ffb9d7;
+  --on-accent: #18263e;
+  --link: #941456;
+  --danger: #a21c36;
+  --error-bg: #ffe6eb;
   --remaining-bg: #defaf2;
   --remaining-line: #72cbb6;
   --remaining-text: #06594e;
-  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
-  --shadow: 0 12px 36px color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 25%, var(--surface));
+  --shadow: 0 10px 24px color-mix(in srgb, var(--black) 6%, transparent);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --background: var(--black);
-  --primary: var(--white);
-  --link: #75c4ff;
-  --danger: #ff899b;
+  --background: #131219;
+  --surface: #26252e;
+  --primary: #f8f5fa;
+  --muted: #c1bdcc;
+  --line: #484653;
+  --amount-bg: #1b321d;
+  --amount-ink: #75de48;
+  --accent: #75de48;
+  --on-accent: #131219;
+  --link: #86e85e;
+  --danger: #ff9aab;
+  --error-bg: #481e2a;
   --remaining-bg: #073631;
   --remaining-line: #248e7e;
   --remaining-text: #90f7dd;

@@ -1,0 +1,501 @@
+.entry-layout {
+  --entry-top: env(safe-area-inset-top);
+  --entry-right: max(clamp(12px, 4.5vw, 24px), env(safe-area-inset-right));
+  position: relative;
+}
+
+.data-alert + .entry-layout,
+.entry-layout:has(~ .update-prompt) {
+  --entry-top: 4px;
+}
+
+.new-entry-screen,
+.entry-actions {
+  width: min(100%, 680px);
+  margin-inline: auto;
+  padding-inline: max(clamp(12px, 4.5vw, 24px), env(safe-area-inset-left)) var(--entry-right);
+}
+
+.new-entry-screen,
+.new-entry-screen .expense-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+.new-entry-screen {
+  padding-top: var(--entry-top);
+}
+
+.entry-header,
+.entry-header strong,
+.entry-actions .floating-save {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.entry-header {
+  justify-content: space-between;
+  flex: none;
+  min-height: clamp(56px, 9.5cqh, 82px);
+}
+
+.entry-header strong {
+  font-size: 1.32rem;
+  letter-spacing: -0.045em;
+}
+
+.entry-header svg {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 11px;
+}
+
+.entry-header .theme-toggle {
+  position: static;
+}
+
+.new-entry-screen .expense-form > .segments {
+  flex: none;
+}
+
+.new-entry-screen .amount-field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: clamp(12px, 2.5cqh, 24px);
+  padding-inline: clamp(18px, 6vw, 28px);
+  height: clamp(108px, 19cqh, 168px);
+  border-radius: 24px;
+  background: var(--amount-bg);
+  color: var(--amount-ink);
+  cursor: text;
+}
+
+.new-entry-screen .amount-field::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 270px;
+  height: 270px;
+  top: -50px;
+  right: -165px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 21px currentColor, 0 0 0 42px currentColor, 0 0 0 63px currentColor;
+  opacity: 0.045;
+}
+
+.new-entry-screen .amount-field:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.new-entry-screen .amount-input-wrap,
+.entry-details .note-field input,
+.entry-details .date-time-row input {
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  min-height: 44px;
+}
+
+.new-entry-screen .amount-input-wrap input {
+  height: 1.15em;
+  min-height: 44px;
+  padding: 0;
+  font-size: clamp(3rem, 14vw, 4.25rem);
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+.new-entry-screen .amount-input-wrap input::placeholder,
+.new-entry-screen .amount-input-wrap > span {
+  color: inherit;
+  opacity: 1;
+}
+
+.new-entry-screen .amount-input-wrap > span {
+  font-size: 2rem;
+}
+
+.entry-scroll {
+  padding: 0 4px 6px;
+  margin-inline: -4px;
+}
+
+.shortcuts {
+  padding-block: clamp(14px, 3cqh, 28px);
+}
+
+.category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.category-heading span {
+  font-size: 0.82rem;
+  color: var(--link);
+  font-weight: 650;
+  text-align: right;
+}
+
+.shortcut-list {
+  display: flex;
+  gap: clamp(5px, 2vw, 10px);
+}
+
+.shortcut-list button {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: clamp(72px, 11.5cqh, 96px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: clamp(0.69rem, 3.1vw, 0.86rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+}
+
+.shortcut-list button span {
+  font-size: 1.55rem;
+  line-height: 1.15;
+}
+
+.shortcut-list button[aria-pressed=true] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.shortcut-list button[aria-pressed=true]::after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 0.85rem;
+}
+
+.entry-details {
+  border-radius: 19px;
+  padding-inline: clamp(10px, 3.6vw, 18px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.entry-details .note-field,
+.entry-details .date-time-row,
+.template-check {
+  min-height: clamp(52px, 7.8cqh, 66px);
+  align-items: center;
+}
+
+.entry-details .note-field,
+.template-check {
+  display: flex;
+  gap: 10px;
+}
+
+.entry-details .note-field > span:first-child {
+  order: 1;
+  width: auto;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-details .note-field svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.entry-details .note-field:focus-within,
+.entry-details .date-time-row label:focus-within {
+  box-shadow: inset 0 -2px var(--link);
+}
+
+.entry-details .date-time-row,
+.template-check {
+  border-top: 1px solid var(--line);
+}
+
+.entry-details .date-time-row {
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+}
+
+/* Render local Slovak values while leaving editing and pickers to the browser. */
+.entry-details .date-time-row .field {
+  position: relative;
+}
+
+.entry-details .date-time-row time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.entry-details .date-time-row svg {
+  color: var(--muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.entry-details .date-time-row time + input:not(:focus) {
+  opacity: 0;
+}
+
+.entry-details .date-time-row .field:focus-within time {
+  display: none;
+}
+
+.template-check {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  justify-content: space-between;
+}
+
+.template-check input {
+  order: 1;
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.template-check input::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.template-check input:checked {
+  background: var(--accent);
+}
+
+.template-check input:checked::before {
+  margin-left: auto;
+  background: var(--on-accent);
+}
+
+.entry-details .schedule {
+  padding-block: 8px;
+}
+
+.entry-details .form-error {
+  margin: 4px 0 12px;
+}
+
+.entry-actions {
+  flex: none;
+  padding-block: 8px 12px;
+}
+
+.entry-actions .floating-save {
+  justify-content: center;
+  width: 100%;
+  min-height: clamp(50px, 7.7cqh, 64px);
+  border-radius: 17px;
+}
+
+.floating-save svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* The container shrinks with the visual viewport and any active PWA notice. */
+@container entry (max-height: 625px) {
+  .entry-header {
+    min-height: 50px;
+  }
+
+  .new-entry-screen .amount-field {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    height: 76px;
+    margin-top: 9px;
+    border-radius: 17px;
+  }
+
+  .new-entry-screen .amount-field > span:first-child {
+    width: auto;
+    margin: 0;
+  }
+
+  .new-entry-screen .amount-input-wrap input {
+    text-align: right;
+    font-size: 2.25rem;
+  }
+
+  .new-entry-screen .amount-input-wrap > span {
+    font-size: 1.4rem;
+    margin-left: 6px;
+  }
+
+  .shortcuts {
+    padding-block: 10px;
+  }
+
+  .shortcut-list button {
+    height: 64px;
+    gap: 4px;
+  }
+
+  .category-heading {
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+  }
+
+  .entry-details .note-field,
+  .entry-details .date-time-row,
+  .template-check {
+    min-height: 46px;
+  }
+
+  .entry-actions {
+    padding-block: 5px 7px;
+  }
+}
+
+@container entry (max-height: 500px) {
+  .entry-header {
+    height: 0;
+    min-height: 0;
+    justify-content: flex-end;
+  }
+
+  .entry-header strong {
+    display: none;
+  }
+
+  .entry-header .theme-toggle {
+    transform: translateY(31px);
+  }
+
+  .new-entry-screen .expense-form > .segments {
+    margin: 6px 54px 0 0;
+  }
+
+  .new-entry-screen .amount-field {
+    height: 58px;
+    margin-top: 6px;
+  }
+
+  .entry-actions .floating-save {
+    min-height: 44px;
+  }
+}
+
+@container entry (max-height: 330px) {
+  .new-entry-screen .amount-field {
+    height: 46px;
+    margin-top: 4px;
+  }
+
+  .new-entry-screen .amount-input-wrap input {
+    font-size: 1.8rem;
+  }
+
+  .shortcuts {
+    padding-block: 6px;
+  }
+
+  .shortcut-list button {
+    height: 55px;
+  }
+
+  .shortcut-list button span {
+    font-size: 1.15rem;
+  }
+}
+
+/* With very little room above the keyboard, put the disk beside the amount. */
+@container entry (max-height: 245px) {
+  .new-entry-screen .amount-field {
+    margin-right: 54px;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+
+  .entry-actions {
+    position: absolute;
+    top: calc(var(--entry-top) + 62px);
+    right: max(var(--entry-right), calc((100% - 680px) / 2 + var(--entry-right)));
+    padding: 0;
+    width: 46px;
+  }
+
+  .entry-actions .floating-save {
+    padding: 0;
+    min-height: 46px;
+  }
+
+  .floating-save span {
+    display: none;
+  }
+}
+
+@container shell (max-height: 580px) {
+  .bottom-nav {
+    min-height: 0;
+    padding-block: 3px calc(3px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav button {
+    min-height: 44px;
+    gap: 1px;
+  }
+
+  .entry-layout ~ .update-prompt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    margin-inline: 8px;
+    font-size: 0.74rem;
+  }
+
+  .update-prompt p {
+    margin: 0;
+  }
+
+  .update-prompt button {
+    padding-inline: 7px;
+  }
+}

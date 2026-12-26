@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyTheme, loadTheme, saveTheme, THEME_STORAGE_KEY } from '../theme'
+import { applyTheme, loadThemePreference, systemTheme, saveTheme, THEME_STORAGE_KEY } from '../theme'
 
 describe('theme preferences', () => {
   beforeEach(() => {
@@ -10,7 +10,7 @@ describe('theme preferences', () => {
   it('loads and saves an explicit preference', () => {
     saveTheme('dark')
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
-    expect(loadTheme()).toBe('dark')
+    expect(loadThemePreference()).toBe('dark')
   })
 
   it('falls back to the system preference', () => {
@@ -18,7 +18,23 @@ describe('theme preferences', () => {
       configurable: true,
       value: vi.fn(() => ({ matches: true }) as MediaQueryList),
     })
-    expect(loadTheme()).toBe('dark')
+    expect(loadThemePreference()).toBe('system')
+    expect(systemTheme()).toBe('dark')
+    saveTheme('light')
+    expect(loadThemePreference()).toBe('light')
+    saveTheme('system')
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull()
+    expect(loadThemePreference()).toBe('system')
+  })
+
+  it('uses the system for invalid or blocked storage', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'pink')
+    expect(loadThemePreference()).toBe('system')
+    const blocked = () => { throw new Error('blocked') }
+    const storage = { getItem: blocked, setItem: blocked, removeItem: blocked } as unknown as Storage
+    expect(loadThemePreference(storage)).toBe('system')
+    expect(() => saveTheme('dark', storage)).not.toThrow()
+    expect(() => saveTheme('system', storage)).not.toThrow()
   })
 
   it('applies the theme to the document root', () => {
@@ -27,9 +43,9 @@ describe('theme preferences', () => {
     document.head.append(meta)
     applyTheme('light')
     expect(document.documentElement.dataset.theme).toBe('light')
-    expect(meta.content).toBe('#ffffff')
+    expect(meta.content).toBe('#F4F9FF')
     applyTheme('dark')
-    expect(meta.content).toBe('#000000')
+    expect(meta.content).toBe('#131219')
     meta.remove()
   })
 })

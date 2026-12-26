@@ -4,11 +4,11 @@ QuickSpend je mobilná PWA na rýchle zaznamenávanie osobných výdavkov a prí
 
 ## Funkcie
 
-- rýchle zadanie sumy, jednej z desiatich kategórií vrátane D/s, poznámky a času,
+- rýchle zadanie sumy, jednej z desiatich kategórií vrátane ❤️ Fetiš, poznámky a času,
 - týždenné, mesačné a ročné šablóny s náhľadom súm a samostatným potvrdením každého termínu,
 - čiastočné úhrady, doplatky a odkaz na neuhradené platby z predchádzajúceho mesiaca,
 - prijaté aj očakávané príjmy, mesačný rozdiel a výhľad po úhradách,
-- svetlá a tmavá téma s uložením voľby,
+- svetlá a tmavá téma podľa systému alebo vlastného výberu,
 - stále dostupné plávajúce tlačidlo na uloženie,
 - mesačný prehľad s oddelenými sumami zaplatených a čakajúcich výdavkov, úpravou a zmazaním,
 - transakčný export/import verziovaného JSON,
@@ -16,12 +16,31 @@ QuickSpend je mobilná PWA na rýchle zaznamenávanie osobných výdavkov a prí
 - best-effort ochrana lokálnych dát cez Persistent Storage API,
 - automatické zostavenie a nasadenie na GitHub Pages.
 
-## Platby a šablóny
+## Nový záznam
 
 V spodnej lište sú štyri karty **+ (Nový)**, **Prehľad**, **Šablóny** a **Dáta**.
-Tlačidlom **+** otvoríš nový výdavok z ktorejkoľvek karty. Ak už vypĺňaš formulár, **+** ťa vráti k sume a zachová rozpracované údaje. Výdavok aj príjem uložíš ikonou diskety vpravo nad spodnou lištou. Zostáva dostupná aj pri otvorenej klávesnici.
+Tlačidlom **+** otvoríš nový výdavok z ktorejkoľvek karty. Ak už vypĺňaš formulár, **+** ťa vráti k sume a zachová rozpracované údaje.
 
-V karte **Nový** zaškrtni **Pridať ako šablónu**, keď už platba prebehla. Šablóna začne ponúkať ďalšie termíny po uloženej platbe. Cez **Šablóny → Nová šablóna** môžeš naplánovať aj prvú splátku alebo očakávaný príjem. Zmeny pravidla zachovajú históriu úhrad.
+Začni sumou v eurách. Môžeš použiť čiarku aj bodku a najviac dve desatinné miesta. **Ďalej** presunie kurzor zo sumy do poznámky. Počítadlo pri poznámke má limit 64. Niektoré emoji zaberú viac ako jedno miesto. Výdavok aj príjem uložíš tlačidlom s disketou nad spodnou lištou. Pri veľmi malej výške nájdeš disketu vedľa sumy. Uloženie otvorí **Prehľad**.
+
+### Skratky kategórií
+
+- **Potraviny** sú vždy prvé a pri novom výdavku už vybrané.
+- Na druhom mieste je najčastejšia ďalšia kategória za posledných 90 kalendárnych dní vrátane dneška. Bez histórie tu nájdeš **Stravovanie**.
+- Cez **Pripnúť** obsadíš tretie miesto a zároveň vyberieš kategóriu pre tento výdavok. Ak pripneš druhú skratku, nahradí ju ďalšia v poradí.
+- Cez **Viac** vyberieš inú kategóriu iba pre tento výdavok. Jej celý názov uvidíš pri nadpise **Kategória**. Cez **Viac → Spravovať pripnutie** zmeníš alebo odstrániš pripnutie a aktuálny výber ti zostane.
+
+Poradie sa prepočíta pri prvom otvorení v daný deň. Uloženie, úprava, vymazanie ani import ho počas dňa nezmenia. Po návrate cez polnoc zostanú skratky rozpracovaného záznamu na mieste. Počítajú sa skutočné výdavky vrátane potvrdených úhrad zo šablón. Pri príjme sú všetky tri kategórie dostupné priamo.
+
+### Farebná téma
+
+QuickSpend sleduje systémovú tému aj počas písania. Tlačidlom mesiaca alebo slnka na každej karte prepneš medzi svetlou témou Baby Pink a tmavou Xbox Green. Na automatické prepínanie sa vrátiš cez **Dáta → Farebná téma → Podľa systému**.
+
+Finančné údaje sú v `quickspend:data:v1`. Zariadenie si osobitne pamätá dátum a identifikátory skratiek v `quickspend:shortcuts:v1` a ručne zvolenú tému v `quickspend:theme`. Tieto nastavenia sa do JSON zálohy nezahŕňajú.
+
+## Platby a šablóny
+
+Na karte **Nový** zapni **Pridať ako šablónu**, keď už platba prebehla. Šablóna začne ponúkať ďalšie termíny po uloženej platbe. Cez **Šablóny → Nová šablóna** môžeš naplánovať aj prvú splátku alebo očakávaný príjem. Zmeny pravidla zachovajú históriu úhrad.
 
 V **Prehľade** prepínaš mesiace šípkami alebo potiahnutím cez mesiac či sumy. Potiahnutie doľava otvorí ďalší mesiac.
 
@@ -72,4 +91,4 @@ Import overí celý súbor. Záznamy páruje podľa UUID, potom podľa sumy, kat
 
 ## Nápady do budúcnosti
 
-- Po zvolení kategórie **Iné** zobraziť rozbaľovaciu ponuku s ďalšími kategóriami. Prvých päť možností by tvorili najčastejšie používané kategórie. Ich poradie by si aplikácia pamätala lokálne v zariadení.
+- V ponuke **Viac** uprednostniť päť najčastejšie používaných kategórií a ich poradie si pamätať lokálne v zariadení.
